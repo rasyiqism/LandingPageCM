@@ -198,16 +198,14 @@ const rowTwo = clients.slice(half);
     -webkit-mask-image: linear-gradient(to right, transparent, black 6%, black 94%, transparent);
   }
 
-  @media (prefers-reduced-motion: no-preference) {
-    .logo-marquee-left {
-      animation: cm-marquee-left 40s linear infinite;
-      will-change: transform;
-    }
+  .logo-marquee-left {
+    animation: cm-marquee-left 40s linear infinite;
+    will-change: transform;
+  }
 
-    .logo-marquee-right {
-      animation: cm-marquee-right 44s linear infinite;
-      will-change: transform;
-    }
+  .logo-marquee-right {
+    animation: cm-marquee-right 44s linear infinite;
+    will-change: transform;
   }
 
   .logo-marquee-wrap:hover .logo-marquee-track {

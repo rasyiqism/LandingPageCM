@@ -5,6 +5,7 @@ export interface GitHubAccountConfig {
     label: Record<Locale, string>;
     type: "org" | "user";
     url: string;
+    tokenEnv: string;
     primary?: boolean;
 }
 
@@ -100,6 +101,7 @@ export function getGitHubAccounts(): GitHubAccountConfig[] {
             label: { en: "Crediblemark Org", id: "Org Crediblemark" },
             type: "org",
             url: "https://github.com/crediblemark-official",
+            tokenEnv: "GH_TOKEN_CREDIBLEMARK",
             primary: true,
         },
         {
@@ -107,12 +109,14 @@ export function getGitHubAccounts(): GitHubAccountConfig[] {
             label: { en: "Rasyiqism Org", id: "Org Rasyiqism" },
             type: "org",
             url: "https://github.com/rasyiqism",
+            tokenEnv: "GH_TOKEN_RASYIQISM",
         },
         {
             handle: "rasyiqi-code",
             label: { en: "Founder Personal", id: "Akun Pribadi" },
             type: "user",
             url: "https://github.com/rasyiqi-code",
+            tokenEnv: "GH_TOKEN_RASYIQI",
         },
     ];
 }
@@ -192,20 +196,16 @@ async function fetchJsonWithTimeout<T>(url: string, headers: Record<string, stri
     }
 }
 
-async function fetchAllWithToken(token: string): Promise<RawGitHubRepo[]> {
-    const headers = {
-        Accept: "application/vnd.github+json",
-        Authorization: `Bearer ${token}`,
-        "X-GitHub-Api-Version": "2022-11-28",
-    };
-
+async function fetchPagedRepos(
+    buildUrl: (page: number) => string,
+    headers: Record<string, string>,
+    maxPages = 5
+): Promise<RawGitHubRepo[] | null> {
     const all: RawGitHubRepo[] = [];
-    for (let page = 1; page <= 5; page += 1) {
-        const batch = await fetchJsonWithTimeout<RawGitHubRepo[]>(
-            `https://api.github.com/user/repos?visibility=all&affiliation=owner,organization_member&sort=pushed&direction=desc&per_page=100&page=${page}`,
-            headers
-        );
-        if (!batch || batch.length === 0) break;
+    for (let page = 1; page <= maxPages; page += 1) {
+        const batch = await fetchJsonWithTimeout<RawGitHubRepo[]>(buildUrl(page), headers);
+        if (!batch) return page === 1 ? null : all;
+        if (batch.length === 0) break;
         all.push(...batch);
         if (batch.length < 100) break;
     }
@@ -213,54 +213,96 @@ async function fetchAllWithToken(token: string): Promise<RawGitHubRepo[]> {
 }
 
 async function fetchPublicForAccount(account: GitHubAccountConfig): Promise<RawGitHubRepo[]> {
-    const endpoint =
+    const baseUrl =
         account.type === "org"
-            ? `https://api.github.com/orgs/${account.handle}/repos?type=public&sort=pushed&per_page=100`
-            : `https://api.github.com/users/${account.handle}/repos?type=owner&sort=pushed&per_page=100`;
-    const batch = await fetchJsonWithTimeout<RawGitHubRepo[]>(endpoint, {
+            ? `https://api.github.com/orgs/${account.handle}/repos?type=public&sort=pushed&direction=desc&per_page=100`
+            : `https://api.github.com/users/${account.handle}/repos?type=owner&sort=pushed&direction=desc&per_page=100`;
+    const list = await fetchPagedRepos(
+        (page) => `${baseUrl}&page=${page}`,
+        { Accept: "application/vnd.github+json" }
+    );
+    return list || [];
+}
+
+async function fetchInstallationRepos(
+    headers: Record<string, string>,
+    maxPages = 5
+): Promise<RawGitHubRepo[] | null> {
+    const all: RawGitHubRepo[] = [];
+    for (let page = 1; page <= maxPages; page += 1) {
+        const res = await fetchJsonWithTimeout<{ repositories?: RawGitHubRepo[] }>(
+            `https://api.github.com/installation/repositories?per_page=100&page=${page}`,
+            headers
+        );
+        const batch = res?.repositories;
+        if (!batch) return page === 1 ? null : all;
+        if (batch.length === 0) break;
+        all.push(...batch);
+        if (batch.length < 100) break;
+    }
+    return all;
+}
+
+async function fetchWithTokenForAccount(
+    account: GitHubAccountConfig,
+    token: string
+): Promise<RawGitHubRepo[] | null> {
+    const headers = {
         Accept: "application/vnd.github+json",
-    });
-    return batch || [];
+        Authorization: `Bearer ${token}`,
+        "X-GitHub-Api-Version": "2022-11-28",
+    };
+
+    const list = token.startsWith("ghs_")
+        ? await fetchInstallationRepos(headers)
+        : account.type === "org"
+          ? await fetchPagedRepos(
+                (page) =>
+                    `https://api.github.com/orgs/${account.handle}/repos?type=all&sort=pushed&direction=desc&per_page=100&page=${page}`,
+                headers
+            )
+          : await fetchPagedRepos(
+                (page) =>
+                    `https://api.github.com/user/repos?visibility=all&affiliation=owner&sort=pushed&direction=desc&per_page=100&page=${page}`,
+                headers
+            );
+
+    if (!list) return null;
+    const ownerKey = account.handle.toLowerCase();
+    return list.filter((repo) => (repo.owner?.login || ownerKey).toLowerCase() === ownerKey);
 }
 
 /**
  * Fetch repositories grouped by GitHub account at build time only.
- * Private repositories are included only when GH_PORTFOLIO_TOKEN is set in the build environment
- * (e.g. GitHub Actions secret with Metadata: Read-only scope). Tokens never enter client bundles.
+ * Supports one fine-grained PAT (Metadata: Read-only) per account:
+ * GH_TOKEN_CREDIBLEMARK, GH_TOKEN_RASYIQISM, GH_TOKEN_RASYIQI,
+ * or a single classic fallback GH_PORTFOLIO_TOKEN.
+ * Tokens never enter client bundles; accounts without a valid token fall back to public repos.
  */
 export async function getGitHubRepoGroups(): Promise<GitHubAccountGroup[]> {
     const accounts = getGitHubAccounts();
     const hidden = getHiddenRepoSet();
-    const token = (process.env.GH_PORTFOLIO_TOKEN || "").trim();
+    const globalToken = (process.env.GH_PORTFOLIO_TOKEN || "").trim();
 
-    let byOwner = new Map<string, RawGitHubRepo[]>();
-    for (const acc of accounts) {
-        byOwner.set(acc.handle.toLowerCase(), []);
-    }
+    const lists = await Promise.all(
+        accounts.map(async (acc) => {
+            const token = (process.env[acc.tokenEnv] || "").trim() || globalToken;
+            if (token) {
+                const authed = await fetchWithTokenForAccount(acc, token);
+                if (authed && authed.length > 0) return authed;
+            }
+            return fetchPublicForAccount(acc);
+        })
+    );
 
-    if (token) {
-        const all = await fetchAllWithToken(token);
-        for (const repo of all) {
-            const ownerKey = (repo.owner?.login || "").toLowerCase();
-            const fullKey = (repo.full_name || "").toLowerCase();
-            if (!byOwner.has(ownerKey)) continue;
-            if (hidden.has(fullKey) || hidden.has(repo.name.toLowerCase())) continue;
-            byOwner.get(ownerKey)!.push(repo);
-        }
-    } else {
-        const lists = await Promise.all(accounts.map((acc) => fetchPublicForAccount(acc)));
-        accounts.forEach((acc, idx) => {
-            const filtered = lists[idx].filter((repo) => {
+    return accounts.map((acc, idx) => {
+        const filtered = lists[idx]
+            .filter((repo) => {
                 const fullKey = (repo.full_name || "").toLowerCase();
                 return !hidden.has(fullKey) && !hidden.has(repo.name.toLowerCase());
-            });
-            byOwner.set(acc.handle.toLowerCase(), filtered);
-        });
-    }
-
-    return accounts.map((acc) => {
-        const raw = (byOwner.get(acc.handle.toLowerCase()) || []).sort(sortByRecent);
-        const nodes = raw.map(toNode);
+            })
+            .sort(sortByRecent);
+        const nodes = filtered.map(toNode);
         return {
             ...acc,
             repos: nodes,

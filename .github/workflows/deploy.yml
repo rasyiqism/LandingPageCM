@@ -29,6 +29,48 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile || bun install
 
+      - name: Check GitHub App config
+        id: app-cfg
+        env:
+          CLIENT_ID: ${{ vars.GH_APP_CLIENT_ID || secrets.GH_APP_CLIENT_ID }}
+          PRIVATE_KEY: ${{ secrets.GH_APP_PRIVATE_KEY }}
+        run: |
+          if [ -n "$CLIENT_ID" ] && [ -n "$PRIVATE_KEY" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Mint token for crediblemark-official
+        id: tok-crediblemark
+        if: steps.app-cfg.outputs.enabled == 'true'
+        continue-on-error: true
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ vars.GH_APP_CLIENT_ID || secrets.GH_APP_CLIENT_ID }}
+          private-key: ${{ secrets.GH_APP_PRIVATE_KEY }}
+          owner: crediblemark-official
+
+      - name: Mint token for rasyiqism
+        id: tok-rasyiqism
+        if: steps.app-cfg.outputs.enabled == 'true'
+        continue-on-error: true
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ vars.GH_APP_CLIENT_ID || secrets.GH_APP_CLIENT_ID }}
+          private-key: ${{ secrets.GH_APP_PRIVATE_KEY }}
+          owner: rasyiqism
+
+      - name: Mint token for rasyiqi-code
+        id: tok-rasyiqi
+        if: steps.app-cfg.outputs.enabled == 'true'
+        continue-on-error: true
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ vars.GH_APP_CLIENT_ID || secrets.GH_APP_CLIENT_ID }}
+          private-key: ${{ secrets.GH_APP_PRIVATE_KEY }}
+          owner: rasyiqi-code
+
       - name: Setup Pages
         id: pages
         uses: actions/configure-pages@v5
@@ -37,6 +79,9 @@ jobs:
         env:
           SITE_URL: ${{ vars.SITE_URL || steps.pages.outputs.origin || 'https://crediblemark.com' }}
           BASE_PATH: ${{ vars.BASE_PATH || steps.pages.outputs.base_path || '/' }}
+          GH_TOKEN_CREDIBLEMARK: ${{ steps.tok-crediblemark.outputs.token || secrets.GH_TOKEN_CREDIBLEMARK }}
+          GH_TOKEN_RASYIQISM: ${{ steps.tok-rasyiqism.outputs.token || secrets.GH_TOKEN_RASYIQISM }}
+          GH_TOKEN_RASYIQI: ${{ steps.tok-rasyiqi.outputs.token || secrets.GH_TOKEN_RASYIQI }}
           GH_PORTFOLIO_TOKEN: ${{ secrets.GH_PORTFOLIO_TOKEN }}
           GH_HIDDEN_REPOS: ${{ vars.GH_HIDDEN_REPOS }}
         run: bun run build

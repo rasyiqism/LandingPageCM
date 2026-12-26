@@ -16,7 +16,12 @@ Crediblemark is a static **Astro 7** bilingual site (EN at `/`, ID at `/id`) bui
 | :--- | :--- | :--- | :--- |
 | `SITE_URL` | Variable | Auto (`origin`) / `https://crediblemark.com` | Override public site origin |
 | `BASE_PATH` | Variable | Auto (`base_path`) / `/` | Override base path (e.g. `/LandingPageCM`) |
-| `GH_PORTFOLIO_TOKEN` | Secret | — | Fine-grained PAT (`Metadata: Read-only`) to include private repo metadata and avoid API rate limits |
+| `GH_APP_CLIENT_ID` | Variable / Secret | — | GitHub App Client ID (recommended — auto-mints 1h tokens per install via `actions/create-github-app-token@v3`) |
+| `GH_APP_PRIVATE_KEY` | Secret | — | GitHub App private key (PEM) |
+| `GH_TOKEN_CREDIBLEMARK` | Secret | — | Optional manual fine-grained PAT fallback for `crediblemark-official` |
+| `GH_TOKEN_RASYIQISM` | Secret | — | Optional manual fine-grained PAT fallback for `rasyiqism` |
+| `GH_TOKEN_RASYIQI` | Secret | — | Optional manual fine-grained PAT fallback for `rasyiqi-code` |
+| `GH_PORTFOLIO_TOKEN` | Secret | — | Optional single classic PAT fallback covering all 3 accounts |
 | `GH_HIDDEN_REPOS` | Variable | — | Comma-separated repository names to hide from `/portfolio` |
 
 ## Local Verification
