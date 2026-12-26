@@ -1,5 +1,6 @@
 ---
 import '@fontsource-variable/inter';
+import interLatinWoff2 from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
 import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
@@ -25,6 +26,8 @@ interface Props {
   showFloatingWa?: boolean;
   floatingWaDesktopOnly?: boolean;
   preloadImage?: string;
+  preloadImageSrcset?: string;
+  preloadImageSizes?: string;
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
 }
 
@@ -36,6 +39,8 @@ const {
   showFloatingWa = true,
   floatingWaDesktopOnly = false,
   preloadImage,
+  preloadImageSrcset,
+  preloadImageSizes,
   jsonLd,
 } = Astro.props;
 
@@ -174,8 +179,16 @@ const floatingWaLabel = lang === 'id' ? 'Chat WhatsApp' : 'Chat on WhatsApp';
     <!-- Favicon & App Icons -->
     <link rel="icon" type="image/webp" href={withBase(seo.favicon)} />
     <link rel="apple-touch-icon" href={withBase(seo.favicon)} />
+    <link rel="preload" as="font" type="font/woff2" href={interLatinWoff2} crossorigin />
     {preloadImage && (
-      <link rel="preload" as="image" href={withBase(preloadImage)} fetchpriority="high" />
+      <link
+        rel="preload"
+        as="image"
+        href={withBase(preloadImage)}
+        imagesrcset={preloadImageSrcset}
+        imagesizes={preloadImageSizes}
+        fetchpriority="high"
+      />
     )}
     <meta name="theme-color" content={seo.themeColor} />
     <meta name="mobile-web-app-capable" content="yes" />

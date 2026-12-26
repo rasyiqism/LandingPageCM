@@ -32,6 +32,10 @@ const wpStartPrice = Math.min(...getWordpressService(lang).packages.map((p) => p
 const repairStartPrice = Math.min(...getWebRepairService(lang).packages.map((p) => p.priceIdr));
 
 const path = (p: string) => localizedPath(p, lang, import.meta.env.BASE_URL);
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+const withBase = (p: string) => `${base}${p.startsWith("/") ? p : `/${p}`}` || "/";
+const heroPreloadSrcset = `${withBase("/expert-286.webp")} 286w, ${withBase("/expert-360.webp")} 360w, ${withBase("/expert.webp")} 522w`;
+const heroPreloadSizes = "(min-width: 1024px) 331px, (min-width: 640px) 245px, 143px";
 
 const services = isId
   ? [
@@ -146,7 +150,9 @@ const faqWaMsg = isId
 <BaseLayout
   title={seo.title}
   description={seo.description}
-  preloadImage="/expert.webp"
+  preloadImage="/expert-360.webp"
+  preloadImageSrcset={heroPreloadSrcset}
+  preloadImageSizes={heroPreloadSizes}
   floatingWaDesktopOnly={true}
   lang={lang}
 >

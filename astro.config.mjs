@@ -10,6 +10,9 @@ export default defineConfig({
   base,
   output: 'static',
   trailingSlash: 'ignore',
+  build: {
+    inlineStylesheets: 'always',
+  },
   integrations: [
     sitemap({
       filter: (page) => !page.endsWith('/wordpress/') && !page.endsWith('/web-repair/'),

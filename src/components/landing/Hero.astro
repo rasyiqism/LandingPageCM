@@ -37,6 +37,8 @@ const withBase = (path: string) => {
 const lines = title.split("\n");
 const firstLine = lines[0] || title;
 const secondLine = lines.slice(1).join(" ");
+const expertSrcset = `${withBase("/expert-286.webp")} 286w, ${withBase("/expert-360.webp")} 360w, ${withBase("/expert.webp")} 522w`;
+const expertSizes = "(min-width: 1024px) 331px, (min-width: 640px) 245px, 143px";
 ---
 
 <section
@@ -119,7 +121,9 @@ const secondLine = lines.slice(1).join(" ");
           <!-- Plane 2: Cutout Portrait popping forward -->
           <div id="hero-plane-subject" class="relative z-10 w-full flex items-end justify-center">
             <img
-              src={withBase("/expert.webp")}
+              src={withBase("/expert-360.webp")}
+              srcset={expertSrcset}
+              sizes={expertSizes}
               alt={imageAlt}
               width="522"
               height="1024"
