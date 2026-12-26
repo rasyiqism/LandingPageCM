@@ -109,6 +109,20 @@ export interface FaqSectionContent {
     ctaCardNote: string;
 }
 
+export interface DontCloneContent {
+    eyebrow: string;
+    title: string;
+    quoteExample: string;
+    lead: string;
+    wrongTitle: string;
+    wrongPoints: string[];
+    rightTitle: string;
+    rightPoints: string[];
+    closing: string;
+    ctaLabel: string;
+    waMessage: string;
+}
+
 export interface LandingData {
     hero: HeroContent;
     stats: StatItem[];
@@ -123,6 +137,7 @@ export interface LandingData {
         subtitle: string;
         tabAriaLabel: string;
     };
+    dontClone: DontCloneContent;
     about: AboutContent;
     clientsHeading: string;
     casesHeading: {
@@ -191,6 +206,29 @@ const LANDING_ID: LandingData = {
         subtitle:
             "Empat jalur kerja yang jelas. Pilih tab sesuai kebutuhan bisnis Anda untuk melihat detail dan kisaran biayanya.",
         tabAriaLabel: "Kategori Layanan Crediblemark",
+    },
+    dontClone: {
+        eyebrow: "PRINSIP PERANCANGAN",
+        title: "Berhenti Meniru\nAplikasi Jadi.",
+        quoteExample: "Setiap bisnis punya cara kerja berbeda.",
+        lead: "Struktur tim, koordinasi, dan pengambilan keputusan selalu unik. Satu template aplikasi jarang pas untuk semua.",
+        wrongTitle: "Jika Hanya Meniru",
+        wrongPoints: [
+            "Mengikuti pola vendor luar, bukan tim Anda.",
+            "Penuh form dan tahapan yang tidak terpakai.",
+            "Beban admin naik akibat kerja ganda harian.",
+            "Tim balik ke chat dan catatan manual.",
+        ],
+        rightTitle: "Jika Dirancang dari Alur Anda",
+        rightPoints: [
+            "Dirancang dari rutinitas dan peran tim Anda.",
+            "Hanya memuat alur yang dibutuhkan.",
+            "Ringan dipakai tanpa adaptasi berat.",
+            "Bebas biaya sewa per akun bulanan.",
+        ],
+        closing: "Software yang tepat meringankan kerja, bukan menambah beban.",
+        ctaLabel: "Diskusikan Alur Kerja Anda",
+        waMessage: "Halo Crediblemark, saya ingin mendiskusikan alur kerja tim sebelum membangun sistem custom.",
     },
     about: {
         role: "PENDEKATAN CREDIBLEMARK · SEJAK 2015",
@@ -417,6 +455,29 @@ const LANDING_EN: LandingData = {
         subtitle:
             "Four clear tracks. Pick the tab that matches what your business needs right now to view scope details.",
         tabAriaLabel: "Crediblemark Service Categories",
+    },
+    dontClone: {
+        eyebrow: "DESIGN PRINCIPLE",
+        title: "Stop Rebuilding\nOff-the-Shelf Apps.",
+        quoteExample: "Every business runs differently.",
+        lead: "Team structure, handoffs, and decisions differ everywhere. One app template rarely fits all.",
+        wrongTitle: "When You Just Copy",
+        wrongPoints: [
+            "Follows a vendor's habits, not your team.",
+            "Cluttered with fields nobody needs.",
+            "Double entry piles up every week.",
+            "Staff drift back to chats and sheets.",
+        ],
+        rightTitle: "When Built Around You",
+        rightPoints: [
+            "Built around your roles and routines.",
+            "Only the stages that move work forward.",
+            "Easy to adopt from day one.",
+            "Zero monthly seat fees.",
+        ],
+        closing: "Good software removes work. It never adds a second job.",
+        ctaLabel: "Review Your Workflow",
+        waMessage: "Hi Crediblemark, I would like to review our team workflow before building a custom system.",
     },
     about: {
         role: "CREDIBLEMARK APPROACH · SINCE 2015",

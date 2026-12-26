@@ -3,6 +3,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import Hero from "../components/landing/Hero.astro";
 import Stats from "../components/landing/Stats.astro";
 import Solutions from "../components/landing/Solutions.astro";
+import DontCloneApps from "../components/landing/DontCloneApps.astro";
 import About from "../components/landing/About.astro";
 import ClientLogos from "../components/landing/ClientLogos.astro";
 import Testimonials from "../components/landing/Testimonials.astro";
@@ -182,6 +183,20 @@ const faqWaMsg = isId
     estimateLabel={isId ? "Estimasi awal" : "Initial scope"}
     defaultKey="custom"
     items={services}
+  />
+
+  <DontCloneApps
+    eyebrow={content.dontClone.eyebrow}
+    title={content.dontClone.title}
+    quoteExample={content.dontClone.quoteExample}
+    lead={content.dontClone.lead}
+    wrongTitle={content.dontClone.wrongTitle}
+    wrongPoints={content.dontClone.wrongPoints}
+    rightTitle={content.dontClone.rightTitle}
+    rightPoints={content.dontClone.rightPoints}
+    closing={content.dontClone.closing}
+    ctaLabel={content.dontClone.ctaLabel}
+    waUrl={getWhatsAppUrl(content.dontClone.waMessage, lang)}
   />
 
   <About

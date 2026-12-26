@@ -1,0 +1,150 @@
+---
+interface Props {
+  eyebrow: string;
+  title: string;
+  lead: string;
+  quoteExample: string;
+  wrongTitle: string;
+  wrongPoints: string[];
+  rightTitle: string;
+  rightPoints: string[];
+  closing: string;
+  ctaLabel: string;
+  waUrl: string;
+}
+
+const {
+  eyebrow,
+  title,
+  lead,
+  quoteExample,
+  wrongTitle,
+  wrongPoints,
+  rightTitle,
+  rightPoints,
+  closing,
+  ctaLabel,
+  waUrl,
+} = Astro.props;
+---
+
+<section
+  id="jangan-meniru-aplikasi"
+  class="relative py-16 md:py-24 bg-brand-yellow text-black border-b-2 border-black overflow-hidden reveal"
+>
+  <div class="container mx-auto px-6 max-w-6xl">
+    <!-- Top Editorial Split -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 items-end mb-12 md:mb-14">
+      <div class="lg:col-span-6 space-y-3">
+        <p class="text-xs font-black uppercase tracking-[0.16em] text-black/75">
+          {eyebrow}
+        </p>
+        <h2 class="text-3xl sm:text-4xl lg:text-5xl font-black tracking-[-0.03em] leading-[1.04] text-black whitespace-pre-line">
+          {title}
+        </h2>
+      </div>
+
+      <div class="lg:col-span-6 space-y-3">
+        <p class="border-l-4 border-black pl-4 text-lg sm:text-xl font-black text-black leading-snug tracking-tight text-balance">
+          {quoteExample}
+        </p>
+        <p class="text-sm sm:text-base font-medium text-black/85 leading-relaxed text-balance">
+          {lead}
+        </p>
+      </div>
+    </div>
+
+    <!-- Open Contrast Layout -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch">
+      <!-- Left: Unboxed Hairline Warning List -->
+      <div class="lg:col-span-6 border-t-2 border-black pt-6 flex flex-col justify-between">
+        <div>
+          <h3 class="text-lg sm:text-xl font-black tracking-tight text-black mb-4">
+            {wrongTitle}
+          </h3>
+          <ul class="divide-y divide-black/20">
+            {wrongPoints.map((point) => (
+              <li class="flex items-start gap-3.5 py-3.5">
+                <svg
+                  class="w-4 h-4 text-red-900 shrink-0 mt-1"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="3"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M18 6 6 18" />
+                  <path d="m6 6 12 12" />
+                </svg>
+                <span class="text-sm sm:text-base font-semibold text-black/85 leading-snug">
+                  {point}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+
+      <!-- Right: Solid Obsidian Anchor Block -->
+      <div class="lg:col-span-6 relative overflow-hidden rounded-2xl bg-black text-white p-6 sm:p-8 border-2 border-black flex flex-col justify-between">
+        <!-- Subtle 2D workflow schematic lines (zero JS) -->
+        <svg
+          viewBox="0 0 260 120"
+          fill="none"
+          aria-hidden="true"
+          class="pointer-events-none absolute -right-4 -top-4 w-56 h-28 text-brand-yellow/15"
+        >
+          <circle cx="32" cy="60" r="10" stroke="currentColor" stroke-width="1.5" />
+          <circle cx="118" cy="36" r="10" stroke="currentColor" stroke-width="1.5" />
+          <circle cx="118" cy="84" r="10" stroke="currentColor" stroke-width="1.5" />
+          <circle cx="212" cy="60" r="12" stroke="currentColor" stroke-width="1.5" />
+          <path d="M42 56l66-16M42 64l66 16M128 38l72 18M128 82l72-18" stroke="currentColor" stroke-width="1.5" stroke-dasharray="5 5" />
+        </svg>
+
+        <div class="relative z-10">
+          <h3 class="text-lg sm:text-xl font-black tracking-tight text-brand-yellow mb-4">
+            {rightTitle}
+          </h3>
+          <ul class="divide-y divide-zinc-800">
+            {rightPoints.map((point) => (
+              <li class="flex items-start gap-3.5 py-3.5">
+                <svg
+                  class="w-4 h-4 text-brand-yellow shrink-0 mt-1"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="3"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M20 6 9 17l-5-5" />
+                </svg>
+                <span class="text-sm sm:text-base font-medium text-zinc-100 leading-snug">
+                  {point}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Takeaway & Action -->
+    <div class="mt-10 pt-8 border-t border-black/25 flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <p class="text-sm sm:text-base font-extrabold text-black max-w-2xl leading-relaxed">
+        {closing}
+      </p>
+      <a
+        href={waUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="shrink-0 min-h-[48px] px-7 rounded-lg bg-black hover:bg-zinc-900 text-brand-yellow font-black text-sm transition-colors inline-flex items-center justify-center whitespace-nowrap"
+      >
+        {ctaLabel}
+      </a>
+    </div>
+  </div>
+</section>
