@@ -43,6 +43,9 @@ Thumbs.db
 .agent/
 .Jules/
 
+# astro
+/.astro/
+
 # vercel
 .vercel
 

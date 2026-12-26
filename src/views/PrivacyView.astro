@@ -1,0 +1,117 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { type Locale, localizedPath } from "../data/i18n";
+import { getSiteConfig } from "../data/site";
+
+interface Props {
+  lang?: Locale;
+}
+
+const { lang = "en" } = Astro.props;
+const isId = lang === "id";
+const siteConfig = getSiteConfig(lang);
+const path = (p: string) => localizedPath(p, lang, import.meta.env.BASE_URL);
+---
+
+<BaseLayout
+  lang={lang}
+  title={isId ? "Kebijakan Privasi | Crediblemark" : "Privacy Policy | Crediblemark"}
+  description={
+    isId
+      ? "Kebijakan privasi Crediblemark mengenai bagaimana kami mengumpulkan, menggunakan, dan melindungi informasi Anda."
+      : "How Crediblemark collects, uses, and protects your information when visiting our site or starting a project."
+  }
+>
+  <div class="min-h-screen bg-[#0a0a0a] text-zinc-300 px-6 py-14 md:p-24 font-sans leading-relaxed">
+    <div class="max-w-4xl mx-auto space-y-10">
+      <div class="mb-2">
+        <a
+          href={path("/")}
+          class="inline-flex items-center min-h-[44px] text-sm text-zinc-400 hover:text-white transition-colors gap-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-yellow rounded-lg px-1"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+          {isId ? "Kembali ke Beranda" : "Back to Home"}
+        </a>
+      </div>
+
+      <header class="space-y-4 border-b border-white/10 pb-8">
+        <h1 class="text-4xl md:text-5xl font-bold text-white tracking-tight">
+          {isId ? "Kebijakan Privasi" : "Privacy Policy"}
+        </h1>
+        <p class="text-zinc-400">{isId ? "Terakhir diperbarui: 2026" : "Last updated: 2026"}</p>
+      </header>
+
+      {isId ? (
+        <div class="space-y-8 text-base md:text-lg">
+          <p>
+            Selamat datang di <strong class="text-white">{siteConfig.name}</strong> (&quot;Kami&quot;, &quot;Platform&quot; atau &quot;{siteConfig.companyName}&quot;). Kami menghargai privasi Anda dan berkomitmen untuk melindungi informasi pribadi yang Anda bagikan kepada kami. Kebijakan Privasi ini menjelaskan bagaimana kami mengumpulkan, menggunakan, mengungkapkan, dan menjaga informasi Anda saat Anda menggunakan situs web dan layanan kami.
+          </p>
+
+          <section class="space-y-4">
+            <h2 class="text-2xl font-semibold text-white">1. Informasi yang Kami Kumpulkan</h2>
+            <ul class="list-disc pl-6 space-y-2 marker:text-brand-yellow">
+              <li><strong class="text-white">Informasi Kontak:</strong> Nama, alamat email, dan nomor telepon yang Anda berikan melalui email atau pesan WhatsApp.</li>
+              <li><strong class="text-white">Informasi Proyek:</strong> Detail kebutuhan dan data yang Anda sampaikan saat berkonsultasi atau memesan layanan {siteConfig.name}.</li>
+              <li><strong class="text-white">Informasi Teknis &amp; Bahasa:</strong> Jenis browser, log akses server standar, preferensi bahasa yang disimpan lokal di browser (<code>localStorage</code>), dan pengecekan negara IP satu kali melalui layanan GeoIP publik (<code>api.country.is</code>) pada kunjungan pertama untuk mengarahkan bahasa yang sesuai.</li>
+            </ul>
+          </section>
+
+          <section class="space-y-4">
+            <h2 class="text-2xl font-semibold text-white">2. Cara Kami Menggunakan Informasi Anda</h2>
+            <p>Kami menggunakan data Anda untuk:</p>
+            <ul class="list-disc pl-6 space-y-2 marker:text-brand-yellow">
+              <li>Menyediakan, mengoperasikan, dan memelihara layanan {siteConfig.name}.</li>
+              <li>Menanggapi pertanyaan dan kebutuhan Anda melalui email atau WhatsApp.</li>
+              <li>Berkomunikasi dengan Anda terkait update proyek, layanan pelanggan, atau perubahan kebijakan.</li>
+              <li>Mendeteksi dan mencegah penyalahgunaan atau akses tidak sah.</li>
+            </ul>
+          </section>
+
+          <section class="space-y-4">
+            <h2 class="text-2xl font-semibold text-white">3. Hubungi Kami</h2>
+            <p>
+              Jika Anda memiliki pertanyaan tentang kebijakan ini, silakan hubungi Crediblemark melalui halaman <a href={path("/contact")} class="text-brand-yellow hover:underline">Kontak</a> atau email ke <a href={`mailto:${siteConfig.email}`} class="text-brand-yellow hover:underline">{siteConfig.email}</a>.
+            </p>
+          </section>
+        </div>
+      ) : (
+        <div class="space-y-8 text-base md:text-lg">
+          <p>
+            Welcome to <strong class="text-white">{siteConfig.name}</strong> (&quot;we&quot;, &quot;us&quot;, or &quot;{siteConfig.companyName}&quot;). We respect your privacy and protect the personal information you share with us. This Privacy Policy explains how information is collected, used, and safeguarded when you visit our website or engage our services.
+          </p>
+
+          <section class="space-y-4">
+            <h2 class="text-2xl font-semibold text-white">1. Information We Collect</h2>
+            <ul class="list-disc pl-6 space-y-2 marker:text-brand-yellow">
+              <li><strong class="text-white">Contact Information:</strong> Name, email address, and phone number you provide when emailing or messaging us on WhatsApp.</li>
+              <li><strong class="text-white">Project Details:</strong> Requirements, links, and context you share during consultation or delivery.</li>
+              <li><strong class="text-white">Technical &amp; Language Data:</strong> Standard browser/hosting logs, your language choice saved in browser <code>localStorage</code>, and a one-time country lookup via <code>api.country.is</code> on your first visit solely to suggest the matching language version.</li>
+            </ul>
+          </section>
+
+          <section class="space-y-4">
+            <h2 class="text-2xl font-semibold text-white">2. How We Use Information</h2>
+            <p>We use your information to:</p>
+            <ul class="list-disc pl-6 space-y-2 marker:text-brand-yellow">
+              <li>Operate and maintain {siteConfig.name} services and website.</li>
+              <li>Reply to inquiries via email or WhatsApp.</li>
+              <li>Communicate project updates, support, or policy changes.</li>
+              <li>Prevent abuse or unauthorized access.</li>
+            </ul>
+          </section>
+
+          <section class="space-y-4">
+            <h2 class="text-2xl font-semibold text-white">3. Contact</h2>
+            <p>
+              Questions about this policy? Reach us on our <a href={path("/contact")} class="text-brand-yellow hover:underline">Contact</a> page or email <a href={`mailto:${siteConfig.email}`} class="text-brand-yellow hover:underline">{siteConfig.email}</a>.
+            </p>
+          </section>
+        </div>
+      )}
+
+      <footer class="pt-12 border-t border-white/10 text-sm text-zinc-400 flex justify-between">
+        <p>© {new Date().getFullYear()} {siteConfig.companyName}. {siteConfig.copyrightText}</p>
+      </footer>
+    </div>
+  </div>
+</BaseLayout>

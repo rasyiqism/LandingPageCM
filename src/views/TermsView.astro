@@ -1,0 +1,145 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { type Locale, localizedPath } from "../data/i18n";
+import { getSiteConfig } from "../data/site";
+
+interface Props {
+  lang?: Locale;
+}
+
+const { lang = "en" } = Astro.props;
+const isId = lang === "id";
+const siteConfig = getSiteConfig(lang);
+const path = (p: string) => localizedPath(p, lang, import.meta.env.BASE_URL);
+---
+
+<BaseLayout
+  lang={lang}
+  title={isId ? "Syarat & Ketentuan | Crediblemark" : "Terms of Service | Crediblemark"}
+  description={
+    isId
+      ? "Syarat dan ketentuan layanan pengembangan software, website, pembayaran, refund, dan hak kekayaan intelektual di Crediblemark."
+      : "Terms governing software development, websites, regional quotes, payments, refunds, and intellectual property at Crediblemark."
+  }
+>
+  <div class="min-h-screen bg-[#0a0a0a] text-zinc-300 px-6 py-14 md:p-24 font-sans leading-relaxed">
+    <div class="max-w-4xl mx-auto space-y-10">
+      <div class="mb-2">
+        <a
+          href={path("/")}
+          class="inline-flex items-center min-h-[44px] text-sm text-zinc-400 hover:text-white transition-colors gap-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-yellow rounded-lg px-1"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+          {isId ? "Kembali ke Beranda" : "Back to Home"}
+        </a>
+      </div>
+
+      <header class="space-y-4 border-b border-white/10 pb-8">
+        <h1 class="text-4xl md:text-5xl font-bold text-white tracking-tight">
+          {isId ? "Syarat & Ketentuan" : "Terms of Service"}
+        </h1>
+        <p class="text-zinc-400">{isId ? "Terakhir diperbarui: 2026" : "Last updated: 2026"}</p>
+      </header>
+
+      {isId ? (
+        <div class="space-y-8 text-base md:text-lg">
+          <p>
+            Syarat dan Ketentuan ini (&quot;Syarat&quot;) mengatur penggunaan Anda atas platform <strong class="text-white">{siteConfig.name}</strong>, layanan pengembangan software, dan produk digital yang disediakan oleh {siteConfig.companyName} (&quot;Kami&quot;). Dengan mengakses atau menggunakan layanan kami, Anda setuju untuk terikat dengan Syarat ini.
+          </p>
+
+          <section class="space-y-4">
+            <h2 class="text-2xl font-semibold text-white">1. Layanan Kami</h2>
+            <ul class="list-disc pl-6 space-y-2 marker:text-brand-yellow">
+              <li><strong class="text-white">Lingkup Proyek:</strong> Setiap proyek memiliki spesifikasi yang disepakati (Scope of Work). Permintaan fitur di luar scope awal mungkin dikenakan biaya tambahan.</li>
+              <li><strong class="text-white">Estimasi &amp; Harga Lokal:</strong> Kalkulator harga memberikan estimasi awal dalam mata uang lokal (IDR). Harga final dikonfirmasi melalui Penawaran Resmi (Quotation) sebelum pembayaran.</li>
+            </ul>
+          </section>
+
+          <section class="space-y-4">
+            <h2 class="text-2xl font-semibold text-white">2. Pembayaran dan Pengembalian (Refund)</h2>
+            <ul class="list-disc pl-6 space-y-2 marker:text-brand-yellow">
+              <li><strong class="text-white">Pembayaran:</strong> Layanan kami umumnya berbasis prabayar (Upfront) atau sesuai termin yang disepakati dalam Invoice. Keterlambatan pembayaran dapat menyebabkan penghentian sementara layanan.</li>
+              <li><strong class="text-white">Kebijakan Refund:</strong> Sebelum pekerjaan pengembangan dimulai, deposit dapat dikembalikan sesuai Ketentuan Garansi. Setelah pengembangan berjalan, pengembalian dana penuh tidak berlaku untuk jasa kustom yang sudah dikerjakan.</li>
+              <li><strong class="text-white">Pajak:</strong> Anda bertanggung jawab atas pajak yang berlaku di yurisdiksi Anda, kecuali dinyatakan termasuk dalam invoice.</li>
+            </ul>
+          </section>
+
+          <section class="space-y-4">
+            <h2 class="text-2xl font-semibold text-white">3. Hak Kekayaan Intelektual (HAKI)</h2>
+            <p>Setelah pembayaran penuh diterima:</p>
+            <ul class="list-disc pl-6 space-y-2 marker:text-brand-yellow">
+              <li>Anda memiliki hak penuh atas kode sumber (Source Code) dan aset produk jadi yang kami kembangkan khusus untuk Anda.</li>
+              <li>Kami berhak menggunakan komponen kode generik, library, atau &quot;{siteConfig.name} Core&quot; yang dapat digunakan kembali untuk klien lain, tanpa melanggar kerahasiaan bisnis Anda.</li>
+              <li>Kami berhak menampilkan karya tersebut dalam portofolio kami, kecuali Anda meminta Perjanjian Kerahasiaan (NDA) tertulis.</li>
+            </ul>
+          </section>
+
+          <section class="space-y-4">
+            <h2 class="text-2xl font-semibold text-white">4. Batasan Tanggung Jawab</h2>
+            <p>
+              {siteConfig.name} disediakan &quot;sebagaimana adanya&quot;. Kami tidak bertanggung jawab atas kerugian tidak langsung, insidental, atau konsekuensial yang timbul dari penggunaan layanan kami atau gangguan server pihak ketiga (hosting/API).
+            </p>
+          </section>
+
+          <section class="space-y-4">
+            <h2 class="text-2xl font-semibold text-white">5. Perubahan Syarat</h2>
+            <p>
+              Kami dapat memperbarui Syarat ini dari waktu ke waktu melalui halaman situs resmi. Penggunaan berkelanjutan atas layanan setelah perubahan berarti Anda menerima syarat baru tersebut.
+            </p>
+          </section>
+        </div>
+      ) : (
+        <div class="space-y-8 text-base md:text-lg">
+          <p>
+            These Terms of Service (&quot;Terms&quot;) govern your use of <strong class="text-white">{siteConfig.name}</strong> and software development services provided by {siteConfig.companyName} (&quot;we&quot;, &quot;us&quot;). By using our website or services, you agree to these Terms.
+          </p>
+
+          <section class="space-y-4">
+            <h2 class="text-2xl font-semibold text-white">1. Services &amp; Scope</h2>
+            <ul class="list-disc pl-6 space-y-2 marker:text-brand-yellow">
+              <li><strong class="text-white">Written Scope:</strong> Every project ships against an agreed Scope of Work. Requests outside that scope may require a separate quote and timeline adjustment.</li>
+              <li><strong class="text-white">Regional Pricing:</strong> Quotes are adjusted to project scope and local regional context. Final pricing is confirmed in a written quotation before payment.</li>
+            </ul>
+          </section>
+
+          <section class="space-y-4">
+            <h2 class="text-2xl font-semibold text-white">2. Payments and Refunds</h2>
+            <ul class="list-disc pl-6 space-y-2 marker:text-brand-yellow">
+              <li><strong class="text-white">Payment Schedule:</strong> Projects typically operate upfront or across milestones stated in the invoice. Overdue invoices may pause active work.</li>
+              <li><strong class="text-white">Refunds:</strong> Deposits before development starts follow our Warranty Terms. Once custom development is underway, full refunds no longer apply to completed work.</li>
+              <li><strong class="text-white">Taxes:</strong> Clients remain responsible for applicable local taxes unless explicitly included in the invoice.</li>
+            </ul>
+          </section>
+
+          <section class="space-y-4">
+            <h2 class="text-2xl font-semibold text-white">3. Intellectual Property</h2>
+            <p>Once full payment clears:</p>
+            <ul class="list-disc pl-6 space-y-2 marker:text-brand-yellow">
+              <li>You receive full ownership of the custom source code and project assets built specifically for you.</li>
+              <li>We retain the right to reuse generic libraries, helpers, and boilerplate that do not disclose your confidential business logic.</li>
+              <li>We may reference completed work in our portfolio unless a written NDA restricts it.</li>
+            </ul>
+          </section>
+
+          <section class="space-y-4">
+            <h2 class="text-2xl font-semibold text-white">4. Limitation of Liability</h2>
+            <p>
+              Services are provided &quot;as is&quot;. We are not liable for indirect, incidental, or consequential losses arising from third-party hosting, cloud, or API outages.
+            </p>
+          </section>
+
+          <section class="space-y-4">
+            <h2 class="text-2xl font-semibold text-white">5. Changes to Terms</h2>
+            <p>
+              We may update these Terms from time to time on this page. Continued use of our services after updates constitutes acceptance.
+            </p>
+          </section>
+        </div>
+      )}
+
+      <footer class="pt-12 border-t border-white/10 text-sm text-zinc-400 flex justify-between">
+        <p>© {new Date().getFullYear()} {siteConfig.companyName}. {siteConfig.copyrightText}</p>
+      </footer>
+    </div>
+  </div>
+</BaseLayout>

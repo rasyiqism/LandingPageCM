@@ -1,0 +1,92 @@
+---
+interface Props {
+  badge?: string;
+  title?: string;
+  subtitle?: string;
+  desc?: string;
+  note?: string;
+  blueprintTitle?: string;
+  blueprintItems?: string[];
+  ctaLabel?: string;
+  waUrl?: string;
+}
+
+const {
+  title = "Mulai dari Mana?",
+  subtitle = "Mulai dengan Digital System Audit.",
+  desc = "Crediblemark memeriksa proses kerja, kebutuhan pengguna, sistem yang sudah digunakan, dan masalah utama bisnis. Hasilnya berupa Digital System Blueprint sebagai dasar pengambilan keputusan dan pengembangan.",
+  note = "Jika proyek dilanjutkan bersama Crediblemark, biaya audit dapat diperhitungkan sebagai bagian dari biaya pengembangan sesuai kesepakatan.",
+  blueprintTitle = "Blueprint Memuat:",
+  blueprintItems = [
+    "Ringkasan masalah dan tujuan bisnis.",
+    "Peta proses kerja saat ini.",
+    "Masalah dan risiko yang ditemukan.",
+    "Rekomendasi solusi digital.",
+    "Diagram alur sistem.",
+    "Prioritas fitur.",
+    "Estimasi waktu dan investasi.",
+    "Tahapan implementasi.",
+  ],
+  ctaLabel = "Mulai Digital System Audit",
+  waUrl = "https://wa.me/6285183131249?text=Halo%20Crediblemark%2C%20saya%20tertarik%20dengan%20Digital%20System%20Audit",
+} = Astro.props;
+---
+
+<section id="system-audit" class="py-14 md:py-24 bg-zinc-950 text-white border-b border-zinc-800 reveal">
+  <div class="container mx-auto px-6 max-w-6xl">
+    <div class="flex flex-col lg:flex-row items-start lg:items-center gap-10 lg:gap-16">
+      <!-- Left: Content -->
+      <div class="flex-1 space-y-5">
+        <div class="space-y-2">
+          <h2 class="text-3xl sm:text-4xl md:text-5xl font-black text-white leading-tight tracking-tight">
+            {title}
+          </h2>
+          <p class="text-lg md:text-2xl font-bold text-brand-yellow">
+            {subtitle}
+          </p>
+        </div>
+
+        <p class="text-zinc-300 text-base md:text-lg leading-relaxed max-w-2xl">
+          {desc}
+        </p>
+
+        <p class="text-zinc-400 text-xs md:text-sm leading-relaxed max-w-xl">
+          * {note}
+        </p>
+
+        <div class="pt-3">
+          <a
+            href={waUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="min-h-[48px] px-7 rounded-lg bg-brand-yellow hover:bg-white text-black font-black text-sm inline-flex items-center justify-center transition-colors"
+          >
+            {ctaLabel}
+          </a>
+        </div>
+      </div>
+
+      <!-- Right: Solid Blueprint Card -->
+      <div class="w-full lg:w-[48%] shrink-0">
+        <div class="p-6 md:p-8 rounded-2xl bg-black border border-zinc-700">
+          <h3 class="text-base font-black text-white tracking-tight pb-4 mb-5 border-b border-zinc-800">
+            {blueprintTitle}
+          </h3>
+
+          <ul class="grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-3.5">
+            {blueprintItems.map((item, idx) => (
+              <li class="flex items-start gap-2.5">
+                <span class="font-mono text-xs font-bold text-brand-yellow shrink-0 mt-0.5">
+                  {String(idx + 1).padStart(2, "0")}
+                </span>
+                <span class="text-zinc-200 text-sm font-medium leading-snug">
+                  {item}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

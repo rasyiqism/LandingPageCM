@@ -1,0 +1,362 @@
+---
+interface Props {
+  agencyName?: string;
+  waUrl?: string;
+  statusBadge?: string;
+  title?: string;
+  description?: string;
+  ctaPrimary?: string;
+  ctaSecondary?: string;
+  ctaHint?: string;
+  poweredBy?: string;
+  heroTagline1?: string;
+  heroTagline2?: string;
+  portfolioHref?: string;
+  imageAlt?: string;
+}
+
+const {
+  waUrl = "https://wa.me/6285183131249",
+  title = "Your Business Is Unique.\nYour Systems Shouldn't Be Generic.",
+  description = "Own your online store and marketing website outright, replace rigid subscription software with custom systems, or turn fragile vibecoder tools into reliable software.",
+  ctaPrimary = "Book a Free 30-Min Call",
+  ctaSecondary = "View Portfolio",
+  ctaHint = "Start by explaining the bottleneck.",
+  poweredBy = "Analyze, Design, Build, Maintain",
+  portfolioHref = "/portfolio",
+  imageAlt = "Crediblemark - Digital Systems Consultant & Developer",
+} = Astro.props;
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+const withBase = (path: string) => {
+  if (/^https?:\/\//.test(path)) return path;
+  const clean = path.startsWith("/") ? path : `/${path}`;
+  return `${base}${clean}` || "/";
+};
+
+const lines = title.split("\n");
+const firstLine = lines[0] || title;
+const secondLine = lines.slice(1).join(" ");
+---
+
+<section
+  id="hero-stage"
+  class="relative bg-black border-b border-zinc-800 pt-10 md:pt-12 lg:pt-8 pb-0 overflow-hidden"
+>
+  <!-- Interactive 3D projected wireframe canvas (0 KB external library, HiDPI 60fps) -->
+  <canvas
+    id="hero-3d-canvas"
+    class="pointer-events-none absolute inset-0 w-full h-full z-0"
+    aria-hidden="true"
+  ></canvas>
+
+  <!-- Subtle bottom horizon rule -->
+  <div
+    class="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-brand-yellow to-transparent z-20"
+    aria-hidden="true"
+  ></div>
+
+  <div class="container mx-auto px-6 max-w-7xl relative z-10">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-6 items-end lg:min-h-[clamp(520px,80svh,660px)]">
+      <!-- Left Column: Sharp 2-Line Editorial Copy -->
+      <div class="lg:col-span-7 space-y-6 pb-8 md:pb-12 lg:pb-16 text-center lg:text-left">
+        <h1 class="text-3xl sm:text-5xl lg:text-[3.1rem] xl:text-[3.5rem] font-black tracking-[-0.03em] leading-[1.08] text-white">
+          <span class="block">{firstLine}</span>
+          {secondLine && (
+            <span class="block text-brand-yellow lg:whitespace-nowrap">{secondLine}</span>
+          )}
+        </h1>
+
+        <p class="text-base md:text-lg text-zinc-300 leading-relaxed max-w-xl mx-auto lg:mx-0">
+          {description}
+        </p>
+
+        <div class="flex flex-col gap-3 pt-1">
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-center lg:justify-start gap-3">
+            <a
+              href={waUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="hero-cta-primary inline-flex items-center justify-center min-h-[48px] md:min-h-[52px] px-7 text-sm md:text-base bg-brand-yellow text-black rounded-lg font-black whitespace-nowrap shrink-0 transition-transform duration-200 hover:-translate-y-0.5 hover:bg-white"
+            >
+              {ctaPrimary}
+            </a>
+
+            <a
+              href={portfolioHref}
+              class="inline-flex items-center justify-center min-h-[48px] md:min-h-[52px] px-7 text-sm md:text-base bg-black/80 border border-zinc-500 text-white hover:border-brand-yellow hover:text-brand-yellow rounded-lg font-bold whitespace-nowrap shrink-0 transition-colors"
+            >
+              {ctaSecondary}
+            </a>
+          </div>
+          <p class="text-zinc-400 text-xs">
+            {ctaHint}
+          </p>
+        </div>
+
+        <div class="pt-2 flex items-center justify-center lg:justify-start gap-3 text-xs font-semibold text-zinc-400">
+          <span class="h-px w-8 bg-brand-yellow" aria-hidden="true"></span>
+          <span>{poweredBy}</span>
+        </div>
+      </div>
+
+      <!-- Right Column: Multi-Plane 3D Parallax Cutout Portrait -->
+      <div class="lg:col-span-5 relative flex justify-center lg:justify-end items-end self-end">
+        <div
+          id="hero-3d-wrap"
+          class="relative w-full max-w-[360px] sm:max-w-[420px] lg:max-w-[460px] aspect-[4/4.6] flex items-end justify-center"
+        >
+          <!-- Plane 1: Tilted Yellow Architectural Plate -->
+          <div
+            id="hero-plane-plate"
+            class="pointer-events-none absolute bottom-0 right-1/2 translate-x-1/2 lg:right-6 lg:translate-x-0 w-[80%] h-[76%] rounded-t-2xl bg-brand-yellow overflow-hidden"
+            aria-hidden="true"
+          >
+            <div id="hero-plate-sheen" class="absolute inset-0"></div>
+            <div class="absolute inset-x-4 top-4 bottom-0 border-t border-x border-black/20 rounded-t-xl"></div>
+          </div>
+
+          <!-- Plane 2: Cutout Portrait popping forward -->
+          <div id="hero-plane-subject" class="relative z-10 w-full flex items-end justify-center">
+            <img
+              src={withBase("/expert.webp")}
+              alt={imageAlt}
+              width="600"
+              height="680"
+              loading="eager"
+              decoding="sync"
+              fetchpriority="high"
+              class="w-full h-auto max-h-[450px] sm:max-h-[520px] lg:max-h-[590px] object-contain object-bottom block select-none drop-shadow-[0_24px_38px_rgba(0,0,0,0.75)]"
+            />
+          </div>
+
+          <!-- Plane 3: Bold Foreground 3D Wireframe Corner Brackets -->
+          <div
+            id="hero-plane-frame-bl"
+            class="pointer-events-none hidden sm:block absolute bottom-10 left-2 z-20 w-12 h-12 border-b-[3px] border-l-[3px] border-brand-yellow"
+            aria-hidden="true"
+          ></div>
+          <div
+            id="hero-plane-frame-tr"
+            class="pointer-events-none hidden sm:block absolute top-14 right-2 z-20 w-12 h-12 border-t-[3px] border-r-[3px] border-white"
+            aria-hidden="true"
+          ></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero-cta-primary:hover {
+    box-shadow: 0 10px 28px -6px rgba(239, 191, 4, 0.5);
+  }
+</style>
+
+<script>
+  // Pure 3D wireframe polyhedron + orbiting nodes rendered on 2D HiDPI canvas
+  // plus direct lerped multi-plane parallax (no CSS calc/var quirks).
+  const stage = document.getElementById('hero-stage');
+  const canvas = document.getElementById('hero-3d-canvas') as HTMLCanvasElement | null;
+  const plate = document.getElementById('hero-plane-plate');
+  const sheen = document.getElementById('hero-plate-sheen');
+  const subject = document.getElementById('hero-plane-subject');
+  const frameBL = document.getElementById('hero-plane-frame-bl');
+  const frameTR = document.getElementById('hero-plane-frame-tr');
+
+  if (stage && canvas) {
+    const ctx = canvas.getContext('2d');
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    let width = 0;
+    let height = 0;
+    let dpr = 1;
+
+    const resize = () => {
+      const rect = stage.getBoundingClientRect();
+      width = Math.max(1, rect.width);
+      height = Math.max(1, rect.height);
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    resize();
+    window.addEventListener('resize', resize, { passive: true });
+
+    // Build icosahedron vertices & edges for a crisp architectural 3D geometry
+    const phi = (1 + Math.sqrt(5)) / 2;
+    const rawVerts: [number, number, number][] = [
+      [-1, phi, 0], [1, phi, 0], [-1, -phi, 0], [1, -phi, 0],
+      [0, -1, phi], [0, 1, phi], [0, -1, -phi], [0, 1, -phi],
+      [phi, 0, -1], [phi, 0, 1], [-phi, 0, -1], [-phi, 0, 1],
+    ];
+    const verts = rawVerts.map(([x, y, z]) => {
+      const len = Math.hypot(x, y, z);
+      return [x / len, y / len, z / len] as [number, number, number];
+    });
+    const edges: [number, number][] = [];
+    for (let i = 0; i < verts.length; i++) {
+      for (let j = i + 1; j < verts.length; j++) {
+        const d = Math.hypot(
+          verts[i][0] - verts[j][0],
+          verts[i][1] - verts[j][1],
+          verts[i][2] - verts[j][2]
+        );
+        if (d < 1.15) edges.push([i, j]);
+      }
+    }
+
+    // Secondary orbit ring points
+    const ringPts: [number, number, number][] = Array.from({ length: 48 }, (_, i) => {
+      const a = (i / 48) * Math.PI * 2;
+      return [Math.cos(a) * 1.38, Math.sin(a) * 1.38 * 0.16, Math.sin(a) * 1.38];
+    });
+
+    // Subtle floating ambient background nodes
+    const dust = Array.from({ length: 34 }, (_, i) => ({
+      x: ((i * 73) % 100) / 100,
+      y: ((i * 41) % 100) / 100,
+      z: 0.35 + ((i * 19) % 65) / 100,
+      r: 1 + (i % 2) * 0.9,
+      speed: 0.00018 + (i % 5) * 0.00007,
+    }));
+
+    let targetX = 0;
+    let targetY = 0;
+    let curX = 0;
+    let curY = 0;
+    let angle = 0;
+
+    let rafId = 0;
+
+    const schedule = () => {
+      if (!rafId) rafId = requestAnimationFrame(draw);
+    };
+
+    stage.addEventListener('pointermove', (e) => {
+      const rect = stage.getBoundingClientRect();
+      targetX = Math.max(-1, Math.min(1, ((e.clientX - rect.left) / rect.width - 0.5) * 2));
+      targetY = Math.max(-1, Math.min(1, ((e.clientY - rect.top) / rect.height - 0.5) * 2));
+      schedule();
+    }, { passive: true });
+
+    stage.addEventListener('pointerleave', () => {
+      targetX = 0;
+      targetY = 0;
+      schedule();
+    });
+
+    const project = (
+      x: number,
+      y: number,
+      z: number,
+      rx: number,
+      ry: number,
+      cx: number,
+      cy: number,
+      scale: number
+    ) => {
+      // Rotate Y
+      const cyr = Math.cos(ry), syr = Math.sin(ry);
+      const x1 = x * cyr - z * syr;
+      const z1 = x * syr + z * cyr;
+      // Rotate X
+      const cxr = Math.cos(rx), sxr = Math.sin(rx);
+      const y2 = y * cxr - z1 * sxr;
+      const z2 = y * sxr + z1 * cxr;
+      const p = 3.2 / (3.2 + z2);
+      return { x: cx + x1 * scale * p, y: cy + y2 * scale * p, z: z2, p };
+    };
+
+    const draw = () => {
+      if (!ctx) return;
+
+      curX += (targetX - curX) * 0.09;
+      curY += (targetY - curY) * 0.09;
+      if (!prefersReduced) angle += 0.0075;
+
+      // Apply unmistakable direct 3D transforms to portrait & plates
+      if (plate) {
+        plate.style.transform = `perspective(1000px) translate3d(${(-curX * 14).toFixed(1)}px, ${(-curY * 10).toFixed(1)}px, 0) rotateY(${(curX * 6).toFixed(2)}deg) rotateX(${(-curY * 5).toFixed(2)}deg)`;
+      }
+      if (sheen) {
+        sheen.style.background = `radial-gradient(360px circle at ${(50 + curX * 48).toFixed(1)}% ${(28 + curY * 42).toFixed(1)}%, rgba(255,255,255,0.42), transparent 65%)`;
+      }
+      if (subject) {
+        subject.style.transform = `perspective(1000px) translate3d(${(curX * 18).toFixed(1)}px, ${(curY * 7).toFixed(1)}px, 0)`;
+      }
+      if (frameBL) {
+        frameBL.style.transform = `translate3d(${(curX * 28).toFixed(1)}px, ${(curY * 18).toFixed(1)}px, 0)`;
+      }
+      if (frameTR) {
+        frameTR.style.transform = `translate3d(${(curX * 32).toFixed(1)}px, ${(curY * 22).toFixed(1)}px, 0)`;
+      }
+
+      // Draw 3D scene on canvas
+      ctx.clearRect(0, 0, width, height);
+
+      // Ambient drifting micro-nodes
+      for (const d of dust) {
+        if (!prefersReduced) d.y = (d.y - d.speed + 1) % 1;
+        const px = d.x * width + curX * 22 * d.z;
+        const py = d.y * height + curY * 14 * d.z;
+        ctx.fillStyle = d.z > 0.72 ? `rgba(239, 191, 4, ${0.42 * d.z})` : `rgba(255, 255, 255, ${0.22 * d.z})`;
+        ctx.beginPath();
+        ctx.arc(px, py, d.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Center of the 3D polyhedron behind the portrait (shifts slightly with viewport width)
+      const isDesktop = width >= 1024;
+      const cx = (isDesktop ? width * 0.74 : width * 0.5) - curX * 20;
+      const cy = (isDesktop ? height * 0.44 : height * 0.64) - curY * 14;
+      const radius = isDesktop ? Math.min(width * 0.22, 260) : Math.min(width * 0.46, 190);
+      const ry = angle + curX * 0.55;
+      const rx = 0.45 + curY * 0.4 + Math.sin(angle * 0.6) * 0.14;
+
+      const projVerts = verts.map(([x, y, z]) => project(x, y, z, rx, ry, cx, cy, radius));
+
+      // Draw icosahedron wireframe edges with depth-based brightness
+      ctx.lineWidth = 1.25;
+      for (const [a, b] of edges) {
+        const va = projVerts[a];
+        const vb = projVerts[b];
+        const depth = Math.max(0.12, Math.min(0.85, 0.52 - ((va.z + vb.z) * 0.25)));
+        ctx.strokeStyle = `rgba(239, 191, 4, ${depth.toFixed(2)})`;
+        ctx.beginPath();
+        ctx.moveTo(va.x, va.y);
+        ctx.lineTo(vb.x, vb.y);
+        ctx.stroke();
+      }
+
+      // Draw vertices as glowing crisp nodes
+      for (const v of projVerts) {
+        const alpha = Math.max(0.25, Math.min(1, 0.65 - v.z * 0.35));
+        ctx.fillStyle = `rgba(239, 191, 4, ${alpha.toFixed(2)})`;
+        ctx.beginPath();
+        ctx.arc(v.x, v.y, 2.2 * v.p + 1, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Draw orbiting secondary ring
+      const ringProj = ringPts.map(([x, y, z]) => project(x, y, z, rx + 0.35, -ry * 0.75, cx, cy, radius));
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.24)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ringProj.forEach((pt, idx) => {
+        if (idx === 0) ctx.moveTo(pt.x, pt.y);
+        else ctx.lineTo(pt.x, pt.y);
+      });
+      ctx.closePath();
+      ctx.stroke();
+
+      rafId = 0;
+      if (!prefersReduced || Math.abs(targetX - curX) > 0.002 || Math.abs(targetY - curY) > 0.002) {
+        schedule();
+      }
+    };
+
+    draw();
+  }
+</script>

@@ -1,0 +1,101 @@
+---
+interface Props {
+  badge?: string;
+  title?: string;
+  subtitle?: string;
+  problemsTitle?: string;
+  resultsTitle?: string;
+  problems?: string[];
+  results?: string[];
+  ctaLabel?: string;
+  swipeHint?: string;
+  waUrl?: string;
+}
+
+const {
+  title = "Apakah Proses Bisnis Anda Masih Seperti Ini?",
+  subtitle = "Banyak masalah operasional terjadi karena sistem kerja belum terhubung.",
+  problemsTitle = "Kondisi yang Sering Terjadi",
+  resultsTitle = "Perubahan yang Ingin Dicapai",
+  problems = [],
+  results = [],
+  ctaLabel = "Diskusikan Masalah Bisnis Anda",
+  swipeHint = "Geser ke samping untuk membandingkan",
+  waUrl = "https://wa.me/6285183131249",
+} = Astro.props;
+---
+
+<section id="masalah-klien" class="py-14 md:py-24 bg-brand-yellow relative overflow-hidden reveal">
+  <div class="container mx-auto px-6 max-w-6xl">
+    <div class="max-w-2xl mb-10 md:mb-12">
+      <h2 class="text-3xl md:text-4xl lg:text-5xl font-black text-black mb-3 tracking-tight leading-[1.08]">
+        {title}
+      </h2>
+      <p class="text-black/80 font-medium text-base md:text-lg leading-relaxed">
+        {subtitle}
+      </p>
+    </div>
+
+    <div class="flex overflow-x-auto snap-x snap-mandatory no-scrollbar gap-5 lg:grid lg:grid-cols-2 lg:gap-8 lg:items-stretch lg:overflow-visible -mx-6 px-6 lg:mx-0 lg:px-0">
+      <!-- Card A: Problems -->
+      <div class="shrink-0 w-[88vw] max-w-[440px] lg:max-w-none lg:w-full snap-center">
+        <div class="h-full bg-white border-2 border-black rounded-2xl p-6 md:p-8">
+          <h3 class="text-xl font-black text-black tracking-tight border-b-2 border-black/15 pb-4 mb-2">
+            {problemsTitle}
+          </h3>
+
+          <ul class="divide-y divide-black/10">
+            {problems.map((prob) => (
+              <li class="flex items-start gap-3 py-3.5">
+                <svg class="w-4 h-4 text-red-700 shrink-0 mt-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M18 6 6 18"></path>
+                  <path d="m6 6 12 12"></path>
+                </svg>
+                <span class="text-zinc-900 text-sm md:text-base font-medium leading-snug">
+                  {prob}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+
+      <!-- Card B: Results -->
+      <div class="shrink-0 w-[88vw] max-w-[440px] lg:max-w-none lg:w-full snap-center">
+        <div class="h-full bg-black border-2 border-black rounded-2xl p-6 md:p-8">
+          <h3 class="text-xl font-black text-white tracking-tight border-b border-zinc-700 pb-4 mb-2">
+            {resultsTitle}
+          </h3>
+
+          <ul class="divide-y divide-zinc-800">
+            {results.map((res) => (
+              <li class="flex items-start gap-3 py-3.5">
+                <svg class="w-4 h-4 text-brand-yellow shrink-0 mt-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M20 6 9 17l-5-5"></path>
+                </svg>
+                <span class="text-zinc-100 text-sm md:text-base font-medium leading-snug">
+                  {res}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <p class="text-xs font-bold text-black/75 mt-4 lg:hidden">
+      {swipeHint}
+    </p>
+
+    <div class="mt-10">
+      <a
+        href={waUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="min-h-[48px] px-7 rounded-lg bg-black hover:bg-zinc-900 text-brand-yellow font-black text-sm transition-colors inline-flex items-center justify-center whitespace-nowrap"
+      >
+        {ctaLabel}
+      </a>
+    </div>
+  </div>
+</section>

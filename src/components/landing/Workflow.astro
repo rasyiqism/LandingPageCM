@@ -1,0 +1,64 @@
+---
+interface StepItem {
+  key: string;
+  title: string;
+  desc?: string;
+}
+
+interface Props {
+  badge?: string;
+  title?: string;
+  subtitle?: string;
+  steps?: StepItem[];
+}
+
+const defaultSteps: StepItem[] = [
+  { key: "step1", title: "Konsultasi Awal", desc: "Membahas masalah, proses kerja, pengguna, dan tujuan bisnis." },
+  { key: "step2", title: "Audit dan Blueprint", desc: "Memetakan kebutuhan, solusi, prioritas fitur, biaya, dan waktu pengerjaan." },
+  { key: "step3", title: "Desain dan Pengembangan", desc: "Merancang tampilan, database, fitur, dan integrasi sesuai blueprint." },
+  { key: "step4", title: "Pengujian dan Pelatihan", desc: "Menguji fungsi bersama pengguna dan memberikan panduan penggunaan." },
+  { key: "step5", title: "Peluncuran dan Dukungan", desc: "Meluncurkan sistem serta memberikan garansi bug dan dukungan sesuai paket." },
+];
+
+const {
+  title = "Dari Masalah Bisnis Menjadi Sistem yang Siap Digunakan",
+  subtitle = "Setiap proyek mengikuti proses yang jelas, transparan, dan dapat dipantau.",
+  steps = defaultSteps,
+} = Astro.props;
+---
+
+<section id="workflow" class="py-14 md:py-24 bg-black border-b border-zinc-800 reveal">
+  <div class="container mx-auto px-6 max-w-6xl space-y-10 md:space-y-14">
+    <!-- Left-Aligned Header -->
+    <div class="max-w-2xl">
+      <h2 class="text-3xl md:text-4xl lg:text-5xl font-black text-white mb-3 tracking-tight leading-tight">
+        {title}
+      </h2>
+      <p class="text-zinc-300 text-base md:text-lg">
+        {subtitle}
+      </p>
+    </div>
+
+    <!-- Clean 5-Step Horizontal / Vertical Timeline -->
+    <ol class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-6 lg:gap-5 border-t border-zinc-800 pt-8">
+      {steps.map((step, idx) => (
+        <li class="flex flex-col gap-3">
+          <div class="flex items-center gap-3">
+            <span class="w-9 h-9 rounded-lg bg-brand-yellow text-black font-mono text-xs font-black flex items-center justify-center shrink-0">
+              {String(idx + 1).padStart(2, "0")}
+            </span>
+            <span class="hidden lg:block h-px flex-1 bg-zinc-800" aria-hidden="true"></span>
+          </div>
+          <h3 class="text-base font-bold text-white leading-snug">
+            {step.title}
+          </h3>
+          {step.desc && (
+            <p class="text-sm text-zinc-400 leading-relaxed">
+              {step.desc}
+            </p>
+          )}
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>

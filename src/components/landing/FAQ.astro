@@ -1,0 +1,151 @@
+---
+interface FaqEntry {
+  question: string;
+  answer: string;
+}
+
+interface Props {
+  title?: string;
+  subtitle?: string;
+  items?: FaqEntry[];
+  ctaTitle?: string;
+  ctaDesc?: string;
+  ctaButton?: string;
+  ctaNote?: string;
+  waUrl?: string;
+}
+
+const defaultItems: FaqEntry[] = [
+  {
+    question: "Apakah saya harus sudah memiliki daftar fitur?",
+    answer: "Tidak. Anda cukup menjelaskan masalah, proses kerja, pengguna, dan tujuan bisnis. Crediblemark akan membantu menyusun kebutuhan serta prioritas fitur.",
+  },
+  {
+    question: "Apakah seluruh proyek ditangani langsung oleh founder?",
+    answer: "Ya. Konsultasi, analisis, perancangan, dan pengembangan utama ditangani langsung oleh founder Crediblemark.",
+  },
+  {
+    question: "Apakah Crediblemark memiliki tim?",
+    answer: "Crediblemark saat ini beroperasi sebagai layanan konsultasi dan pengembangan independen. Mitra spesialis dapat dilibatkan untuk kebutuhan tertentu setelah dikomunikasikan kepada klien.",
+  },
+  {
+    question: "Berapa biaya pembuatan website atau aplikasi?",
+    answer: "Biaya ditentukan berdasarkan ruang lingkup, kompleksitas, integrasi, waktu pengerjaan, dan dukungan yang dibutuhkan. Estimasi awal diberikan setelah konsultasi.",
+  },
+  {
+    question: "Berapa lama proses pengerjaannya?",
+    answer: "Durasi bergantung pada ruang lingkup proyek. Jadwal dan tahapan pengerjaan akan dijelaskan dalam proposal sebelum proyek dimulai.",
+  },
+  {
+    question: "Siapa yang memiliki source code dan database?",
+    answer: "Source code, database, dan akses sistem diserahkan kepada klien sesuai ketentuan kontrak setelah kewajiban pembayaran selesai.",
+  },
+  {
+    question: "Bagaimana jika kebutuhan berubah selama proyek?",
+    answer: "Perubahan akan diperiksa dampaknya terhadap biaya dan waktu. Pengerjaan dilakukan setelah perubahan ruang lingkup disetujui.",
+  },
+  {
+    question: "Apakah tersedia dukungan setelah peluncuran?",
+    answer: "Ya. Tersedia garansi bug sesuai ruang lingkup serta opsi maintenance dan pengembangan lanjutan.",
+  },
+];
+
+const {
+  title = "Pertanyaan Sebelum Memulai Proyek",
+  subtitle = "Jawaban singkat mengenai konsultasi, biaya, pengerjaan, kepemilikan, dan dukungan.",
+  items = defaultItems,
+  ctaTitle = "MASALAHNYA TERASA.\nSOLUSINYA BELUM JELAS?",
+  ctaDesc = "Ceritakan proses yang ingin diperbaiki. Crediblemark akan membantu memetakan masalah, menentukan prioritas, dan menilai solusi digital yang paling relevan.",
+  ctaButton = "Jadwalkan Diskusi Awal",
+  ctaNote = "30 menit, online, tanpa kewajiban memulai proyek",
+  waUrl = "https://wa.me/6285183131249?text=Halo%20Crediblemark%2C%20saya%20ingin%20menjadwalkan%20diskusi%20awal%2030%20menit",
+} = Astro.props;
+
+const faqSchema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: items.map((item) => ({
+    "@type": "Question",
+    name: item.question,
+    acceptedAnswer: {
+      "@type": "Answer",
+      text: item.answer.replace(/<\/?[^>]+(>|$)/g, ""),
+    },
+  })),
+};
+---
+
+<section id="faq" class="py-14 md:py-24 bg-brand-yellow relative reveal">
+  <div class="max-w-7xl mx-auto px-6 w-full">
+    <!-- Left-Aligned Heading -->
+    <div class="mb-10 md:mb-12 max-w-2xl">
+      <h2 class="text-3xl md:text-4xl font-black text-black tracking-tight leading-snug mb-2">
+        {title}
+      </h2>
+      <p class="text-black/80 font-medium text-sm md:text-base leading-relaxed">
+        {subtitle}
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-10 md:gap-8 lg:gap-12 items-start w-full">
+      <!-- Accessible Native Accordion -->
+      <div class="md:col-span-8 divide-y divide-black/25 border-t-2 border-b-2 border-black">
+        {items.map((item, idx) => (
+          <details class="faq-item group" name="crediblemark-faq" open={idx === 0}>
+            <summary class="flex items-center justify-between gap-4 min-h-[52px] py-4 px-2 list-none font-extrabold tracking-tight text-sm md:text-base text-black hover:bg-black/5 transition-colors select-none">
+              <span>{item.question}</span>
+              <svg
+                class="w-4 h-4 text-black shrink-0 transition-transform duration-200 group-open:rotate-180"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="m6 9 6 6 6-6"></path>
+              </svg>
+            </summary>
+            <div class="px-2 pb-5 pt-1 text-black/85 font-medium leading-relaxed text-sm">
+              {item.answer}
+            </div>
+          </details>
+        ))}
+      </div>
+
+      <!-- Sticky CTA Card -->
+      <div class="md:col-span-4 md:sticky md:top-24 self-start w-full p-6 md:p-8 rounded-2xl bg-black text-white flex flex-col gap-5 border-2 border-black">
+        <h3 class="text-xl font-black tracking-tight leading-tight uppercase whitespace-pre-line">
+          {ctaTitle}
+        </h3>
+
+        <p class="text-zinc-300 leading-relaxed text-sm">
+          {ctaDesc}
+        </p>
+
+        <a
+          href={waUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="w-full min-h-[48px] px-5 rounded-lg bg-brand-yellow hover:bg-white text-black transition-colors font-black text-sm flex items-center justify-center whitespace-nowrap"
+        >
+          {ctaButton}
+        </a>
+
+        <p class="text-xs text-zinc-400">
+          {ctaNote}
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- FAQ Structured Data -->
+  <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
+</section>
+
+<style>
+  .faq-item summary::-webkit-details-marker {
+    display: none;
+  }
+</style>

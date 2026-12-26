@@ -1,0 +1,198 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { type Locale, localizedPath } from "../data/i18n";
+import { getSiteConfig, getWhatsAppUrl } from "../data/site";
+
+interface Props {
+  lang?: Locale;
+}
+
+const { lang = "en" } = Astro.props;
+const isId = lang === "id";
+const siteConfig = getSiteConfig(lang);
+const path = (p: string) => localizedPath(p, lang, import.meta.env.BASE_URL);
+
+const waConsultUrl = getWhatsAppUrl(
+  isId
+    ? "Halo Crediblemark, saya ingin berkonsultasi mengenai kebutuhan website atau sistem digital bisnis saya."
+    : "Hi Crediblemark, I would like to discuss a website or custom digital system for my business.",
+  lang
+);
+const waQuickUrl = getWhatsAppUrl(
+  isId
+    ? "Halo Crediblemark, boleh saya tanya mengenai layanan yang tersedia?"
+    : "Hi Crediblemark, I have a quick question about your services.",
+  lang
+);
+
+const pageUrl = new URL(path("/contact"), siteConfig.domain).toString();
+
+const contactSchema = {
+  "@context": "https://schema.org",
+  "@type": "ContactPage",
+  name: isId ? `Hubungi ${siteConfig.name}` : `Contact ${siteConfig.name}`,
+  url: pageUrl,
+  mainEntity: {
+    "@type": "Organization",
+    name: siteConfig.name,
+    email: siteConfig.email,
+    telephone: siteConfig.whatsappPhone,
+    url: siteConfig.domain,
+    address: {
+      "@type": "PostalAddress",
+      addressCountry: "ID",
+    },
+  },
+};
+---
+
+<BaseLayout
+  lang={lang}
+  title={isId ? "Hubungi Kami | Crediblemark" : "Contact | Crediblemark"}
+  description={
+    isId
+      ? "Konsultasikan kebutuhan website, toko online, perbaikan kode, atau sistem digital bisnis Anda langsung melalui WhatsApp atau email."
+      : "Discuss your marketing website, owned e-commerce store, vibecoder rescue, or custom software directly via WhatsApp or email."
+  }
+  jsonLd={contactSchema}
+>
+  <div class="min-h-screen bg-black relative overflow-hidden selection:bg-brand-yellow/30">
+    <div class="fixed inset-0 pointer-events-none z-0">
+      <div class="absolute top-0 right-[-10%] w-[50%] h-[50%] bg-brand-yellow/5 rounded-full blur-[160px]" />
+      <div class="absolute bottom-[-10%] left-[-10%] w-[45%] h-[45%] bg-zinc-500/5 rounded-full blur-[150px]" />
+    </div>
+
+    <div class="container mx-auto max-w-6xl px-6 py-14 md:py-24 relative z-10">
+      <div class="mb-8">
+        <a
+          href={path("/")}
+          class="inline-flex items-center min-h-[44px] text-sm text-zinc-400 hover:text-white transition-colors gap-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-yellow rounded-lg px-1"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+          {isId ? "Kembali ke Beranda" : "Back to Home"}
+        </a>
+      </div>
+
+      <div class="grid lg:grid-cols-12 gap-12 lg:gap-16 items-start">
+        <div class="lg:col-span-6 space-y-8">
+          <div class="space-y-4">
+            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-brand-yellow/20 bg-brand-yellow/5 text-[11px] text-brand-yellow font-mono tracking-wider uppercase">
+              {isId ? "Respon Cepat • Konsultasi Awal Gratis" : "Direct Reply • Free Initial Call"}
+            </span>
+            <h1 class="text-4xl md:text-5xl font-black tracking-tight text-white">
+              {isId ? "Hubungi Kami" : "Contact Us"}
+            </h1>
+            <p class="text-base sm:text-lg text-zinc-300 leading-relaxed max-w-lg">
+              {isId
+                ? "Punya proyek atau ingin tahu lebih banyak tentang layanan Crediblemark? Hubungi langsung melalui WhatsApp atau email dan saya akan segera merespons."
+                : "Have a project in mind or want to ask about Crediblemark? Reach out directly via WhatsApp or email and the founder will reply personally."}
+            </p>
+          </div>
+
+          <div class="space-y-4 pt-4">
+            <a
+              href={waQuickUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="flex items-start gap-4 p-4 min-h-[44px] rounded-2xl border border-zinc-500 bg-zinc-950 hover:border-brand-yellow transition-colors group focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-yellow"
+            >
+              <div class="p-3 rounded-xl bg-brand-yellow/10 border border-brand-yellow/30 shrink-0">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-brand-yellow" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
+              </div>
+              <div>
+                <h2 class="font-bold text-white group-hover:text-brand-yellow transition-colors">
+                  {isId ? "WhatsApp & Telepon" : "WhatsApp & Phone"}
+                </h2>
+                <p class="text-zinc-200 text-sm font-mono mt-1">{siteConfig.whatsappPhone}</p>
+                <p class="text-zinc-400 text-xs mt-1">
+                  {isId ? "Klik untuk membuka chat WhatsApp langsung" : "Click to start a direct WhatsApp chat"}
+                </p>
+              </div>
+            </a>
+
+            <a
+              href={`mailto:${siteConfig.email}`}
+              class="flex items-start gap-4 p-4 min-h-[44px] rounded-2xl border border-zinc-500 bg-zinc-950 hover:border-brand-yellow transition-colors group focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-yellow"
+            >
+              <div class="p-3 rounded-xl bg-zinc-900 border border-zinc-500 shrink-0">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-zinc-300 group-hover:text-brand-yellow transition-colors" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+              </div>
+              <div>
+                <h2 class="font-bold text-white group-hover:text-brand-yellow transition-colors">
+                  {isId ? "Email Resmi" : "Official Email"}
+                </h2>
+                <p class="text-zinc-200 text-sm mt-1">{siteConfig.email}</p>
+                <p class="text-zinc-400 text-xs mt-1">
+                  {isId ? "Untuk proposal, brief proyek, atau permintaan NDA" : "For proposals, briefs, or NDA requests"}
+                </p>
+              </div>
+            </a>
+
+            <div class="flex items-start gap-4 p-4 rounded-2xl border border-white/10 bg-zinc-950/60">
+              <div class="p-3 rounded-xl bg-zinc-900 border border-white/10 shrink-0">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-zinc-400" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              </div>
+              <div>
+                <h2 class="font-bold text-white">{isId ? "Jam Operasional" : "Working Hours"}</h2>
+                <p class="text-zinc-300 text-sm mt-1">
+                  {isId ? "Senin – Sabtu, 09.00 – 18.00 WIB" : "Monday – Saturday, 09:00 – 18:00 WIB (UTC+7)"}
+                </p>
+                <p class="text-zinc-400 text-xs mt-1">
+                  {isId ? "Beroperasi secara remote melayani klien di seluruh Indonesia & global" : "Working remotely with clients worldwide"}
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-6 relative">
+          <div class="absolute -inset-1 bg-gradient-to-br from-brand-yellow/25 via-amber-500/10 to-transparent rounded-3xl blur opacity-40 pointer-events-none" />
+
+          <div class="relative rounded-2xl border border-zinc-500 bg-zinc-950 p-8 sm:p-10 space-y-6">
+            <div class="space-y-2">
+              <h2 class="text-2xl font-extrabold text-white tracking-tight">
+                {isId ? "Mulai Diskusi Proyek" : "Start a Project Conversation"}
+              </h2>
+              <p class="text-sm text-zinc-400 leading-relaxed">
+                {isId
+                  ? "Untuk respon tercepat, langsung kirimkan gambaran singkat kebutuhan Anda melalui WhatsApp atau email. Tanpa formulir panjang."
+                  : "For the fastest reply, send a short summary of what you need via WhatsApp or email. No long intake forms."}
+              </p>
+            </div>
+
+            <div class="space-y-3 pt-2">
+              <a
+                href={waConsultUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="w-full h-12 rounded-xl bg-brand-yellow hover:bg-yellow-400 text-black font-black text-sm flex items-center justify-center gap-2 shadow-lg shadow-brand-yellow/20 transition-all hover:scale-[1.01] active:scale-[0.99]"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
+                {isId ? "Chat via WhatsApp" : "Chat on WhatsApp"}
+              </a>
+
+              <a
+                href={`mailto:${siteConfig.email}?subject=${encodeURIComponent(isId ? "Konsultasi Proyek - Crediblemark" : "Project Inquiry - Crediblemark")}`}
+                class="w-full h-12 rounded-xl border border-white/10 hover:border-white/25 bg-white/5 hover:bg-white/10 text-white font-semibold text-sm flex items-center justify-center gap-2 transition-all"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                {isId ? `Kirim Email ke ${siteConfig.email}` : `Email ${siteConfig.email}`}
+              </a>
+            </div>
+
+            <div class="pt-4 border-t border-white/5 space-y-2">
+              <p class="text-xs font-semibold text-zinc-300">
+                {isId ? "Tips agar diskusi lebih efektif:" : "Helpful details to share:"}
+              </p>
+              <ul class="text-xs text-zinc-400 space-y-1.5 list-disc pl-4 marker:text-brand-yellow">
+                <li>{isId ? "Ceritakan jenis website atau masalah sistem yang ingin diselesaikan" : "What website or system problem you want to solve"}</li>
+                <li>{isId ? "Sertakan tautan website saat ini (jika ada)" : "Your current site or app link (if any)"}</li>
+                <li>{isId ? "Perkiraan target waktu peluncuran" : "Your country/region and target launch timeline"}</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</BaseLayout>

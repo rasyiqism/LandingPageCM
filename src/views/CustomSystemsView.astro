@@ -1,0 +1,186 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import FinancialLogic from "../components/landing/FinancialLogic.astro";
+import PathComparison from "../components/landing/PathComparison.astro";
+import DigitalSystemAudit from "../components/landing/DigitalSystemAudit.astro";
+import Comparison from "../components/landing/Comparison.astro";
+import Workflow from "../components/landing/Workflow.astro";
+import Guarantee from "../components/landing/Guarantee.astro";
+import { type Locale, localizedPath } from "../data/i18n";
+import { getSiteConfig, getWhatsAppUrl } from "../data/site";
+import { getLandingContent } from "../data/landing";
+
+interface Props {
+  lang?: Locale;
+}
+
+const { lang = "en" } = Astro.props;
+const isId = lang === "id";
+const siteConfig = getSiteConfig(lang);
+const landing = getLandingContent(lang);
+const path = (p: string) => localizedPath(p, lang, import.meta.env.BASE_URL);
+
+const seoTitle = isId
+  ? "Custom Systems: Sistem Bisnis Sesuai Workflow Anda"
+  : "Custom Systems: Software Shaped Around Your Workflow";
+const seoDescription = isId
+  ? "Bangun dashboard operasional, CRM, inventory, booking, dan portal pelanggan yang mengikuti alur kerja unik bisnis Anda tanpa dipaksa menyesuaikan SaaS generik atau biaya langganan per-user."
+  : "Build operational dashboards, CRMs, inventory trackers, booking apps, and customer portals shaped around how your business actually works without per-seat SaaS lock-in.";
+
+const pageUrl = new URL(path("/custom-systems"), siteConfig.domain).toString();
+const homeUrl = new URL(path("/"), siteConfig.domain).toString();
+
+const breadcrumbSchema = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    { "@type": "ListItem", position: 1, name: isId ? "Beranda" : "Home", item: homeUrl },
+    { "@type": "ListItem", position: 2, name: "Custom Systems", item: pageUrl },
+  ],
+};
+
+const serviceSchema: Record<string, unknown> = {
+  "@context": "https://schema.org",
+  "@type": "Service",
+  serviceType: isId ? "Pengembangan Sistem Bisnis Custom" : "Custom Business Systems Development",
+  name: "Crediblemark Custom Systems",
+  description: seoDescription,
+  provider: {
+    "@type": "Organization",
+    name: siteConfig.name,
+    url: siteConfig.domain,
+  },
+  ...(isId ? { areaServed: "ID" } : {}),
+};
+
+const waCustomUrl = getWhatsAppUrl(
+  isId
+    ? "Halo Crediblemark, saya tertarik berkonsultasi mengenai Custom Systems yang sesuai workflow bisnis saya."
+    : "Hi Crediblemark, I would like to discuss custom business software shaped around our workflow.",
+  lang
+);
+const waAuditUrl = getWhatsAppUrl(
+  isId
+    ? "Halo Crediblemark, saya tertarik memulai dari Digital System Audit."
+    : "Hi Crediblemark, I would like to start with a Digital System Audit.",
+  lang
+);
+---
+
+<BaseLayout
+  lang={lang}
+  title={seoTitle}
+  description={seoDescription}
+  jsonLd={[breadcrumbSchema, serviceSchema]}
+>
+  <!-- Dedicated Hero -->
+  <section class="relative pt-14 pb-14 md:pt-24 md:pb-20 bg-black border-b border-zinc-800">
+    <div class="container mx-auto px-6 max-w-5xl text-left md:text-center">
+      <h1 class="text-4xl sm:text-5xl md:text-6xl font-black tracking-tight leading-[1.06] text-white mb-6">
+        {isId ? (
+          <>
+            Sistem Mengikuti Bisnis Anda,
+            <br />
+            <span class="text-brand-yellow">Bukan Sebaliknya.</span>
+          </>
+        ) : (
+          <>
+            Systems Follow Your Business,
+            <br />
+            <span class="text-brand-yellow">Not the Other Way Around.</span>
+          </>
+        )}
+      </h1>
+
+      <p class="text-base md:text-xl text-zinc-300 leading-relaxed max-w-2xl md:mx-auto mb-8">
+        {seoDescription}
+      </p>
+
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center md:justify-center gap-3.5">
+        <a
+          href={waCustomUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center justify-center min-h-[48px] md:min-h-[54px] px-7 rounded-lg bg-brand-yellow hover:bg-white text-black font-black text-sm md:text-base whitespace-nowrap transition-colors"
+        >
+          {isId ? "Jadwalkan Audit Awal 30 Menit" : "Book a 30-Min Discovery Call"}
+        </a>
+        <a
+          href={path("/portfolio")}
+          class="inline-flex items-center justify-center min-h-[48px] md:min-h-[54px] px-7 rounded-lg bg-zinc-950 border border-zinc-500 hover:border-brand-yellow text-white hover:text-brand-yellow font-bold text-sm md:text-base whitespace-nowrap transition-colors"
+        >
+          {isId ? "Lihat Repo & Klien" : "View Repos & Clients"}
+        </a>
+      </div>
+
+      <p class="text-xs text-zinc-400 mt-5">
+        {isId
+          ? "Dashboard KPI, CRM & Prospek, Inventory, Booking, Portal Pelanggan, 100% Hak Milik Kode"
+          : "KPI Dashboards, CRM & Leads, Inventory, Booking, Customer Portals, Full Code Ownership"}
+      </p>
+    </div>
+  </section>
+
+  <PathComparison
+    lang={lang}
+    klinikHref={path("/klinik-digital")}
+    waUrl={waCustomUrl}
+  />
+
+  <FinancialLogic
+    badge={landing.financial.badge}
+    title={landing.financial.title}
+    subtitle={landing.financial.subtitle}
+    problemsTitle={landing.financial.problemsTitle}
+    resultsTitle={landing.financial.resultsTitle}
+    problems={landing.financial.problems}
+    results={landing.financial.results}
+    ctaLabel={landing.financial.cta}
+    swipeHint={isId ? "Geser ke samping untuk membandingkan" : "Swipe to compare"}
+    waUrl={waCustomUrl}
+  />
+
+  <DigitalSystemAudit
+    badge={landing.audit.badge}
+    title={landing.audit.title}
+    subtitle={landing.audit.subtitle}
+    desc={landing.audit.desc}
+    note={landing.audit.note}
+    blueprintTitle={landing.audit.blueprintTitle}
+    blueprintItems={landing.audit.blueprintItems}
+    ctaLabel={landing.audit.cta}
+    waUrl={waAuditUrl}
+  />
+
+  <Comparison
+    title={landing.comparison.title}
+    subtitle={landing.comparison.subtitle}
+    benefits={landing.comparison.benefits}
+  />
+
+  <Workflow
+    badge={landing.workflow.badge}
+    title={landing.workflow.title}
+    subtitle={landing.workflow.subtitle}
+    steps={landing.workflow.steps.map((s) => ({
+      key: `step${s.step}`,
+      title: s.title,
+      desc: s.desc,
+    }))}
+  />
+
+  <Guarantee
+    badge={landing.guarantee.badge}
+    title={landing.guarantee.title}
+    desc={landing.guarantee.desc}
+    note={landing.guarantee.note}
+    ctaLabel={landing.guarantee.cta}
+    guaranteeHref={path("/guarantee")}
+    row1Label={landing.guarantee.row1Label}
+    row1Value={landing.guarantee.row1Value}
+    row2Label={landing.guarantee.row2Label}
+    row2Value={landing.guarantee.row2Value}
+    row3Label={landing.guarantee.row3Label}
+    row3Value={landing.guarantee.row3Value}
+  />
+</BaseLayout>

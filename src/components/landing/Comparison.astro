@@ -1,0 +1,76 @@
+---
+interface BenefitItem {
+  title: string;
+  desc: string;
+}
+
+interface Props {
+  title?: string;
+  subtitle?: string;
+  benefits?: BenefitItem[];
+}
+
+const {
+  title = "Apa yang Anda Dapatkan dari Crediblemark?",
+  subtitle = "Layanan yang personal, proses yang transparan, dan sistem yang dibangun berdasarkan kebutuhan nyata.",
+  benefits = [
+    {
+      title: "Analisis Sebelum Pengembangan",
+      desc: "Masalah, pengguna, dan alur kerja dipahami sebelum solusi dan fitur ditentukan.",
+    },
+    {
+      title: "Keputusan Dibahas Bersama",
+      desc: "Prioritas, pilihan solusi, dan konsekuensinya dibahas agar keputusan tidak dibuat berdasarkan asumsi.",
+    },
+    {
+      title: "Ruang Lingkup Transparan",
+      desc: "Fitur, biaya, waktu, hasil kerja, dan batas perubahan disepakati sebelum pengembangan dimulai.",
+    },
+    {
+      title: "Progres Dapat Dipantau",
+      desc: "Tahapan pekerjaan, perkembangan, dan hasil pengujian dapat ditinjau selama proyek berjalan.",
+    },
+    {
+      title: "Kepemilikan Sistem Jelas",
+      desc: "Kode, database, akun, dan dokumentasi diserahkan sesuai ketentuan proyek.",
+    },
+    {
+      title: "Dukungan Setelah Peluncuran",
+      desc: "Dokumentasi, pelatihan, dan garansi bug diberikan sesuai ruang lingkup yang disepakati.",
+    },
+  ],
+} = Astro.props;
+---
+
+<section id="manfaat" class="py-14 md:py-24 bg-brand-yellow relative overflow-hidden reveal">
+  <div class="container mx-auto px-6 max-w-6xl">
+    <!-- Left-Aligned Header -->
+    <div class="max-w-2xl mb-10 md:mb-12">
+      <h2 class="text-3xl md:text-4xl lg:text-5xl font-black text-black mb-3 tracking-tight leading-[1.08]">
+        {title}
+      </h2>
+      <p class="text-base md:text-lg font-medium text-black/80 leading-relaxed">
+        {subtitle}
+      </p>
+    </div>
+
+    <!-- 2-Column Numbered Ruled List (breaks 6-card clone rhythm) -->
+    <ol class="grid grid-cols-1 md:grid-cols-2 gap-x-12 border-t-2 border-black">
+      {benefits.map((benefit, idx) => (
+        <li class="py-6 border-b border-black/25 flex items-start gap-5">
+          <span class="font-mono text-sm font-black text-black bg-black/10 px-2.5 py-1 rounded-md shrink-0 leading-none">
+            {String(idx + 1).padStart(2, "0")}
+          </span>
+          <div class="space-y-1.5">
+            <h3 class="text-lg font-black text-black tracking-tight leading-snug">
+              {benefit.title}
+            </h3>
+            <p class="text-black/80 text-sm font-medium leading-relaxed">
+              {benefit.desc}
+            </p>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>

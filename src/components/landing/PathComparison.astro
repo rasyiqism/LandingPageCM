@@ -1,0 +1,227 @@
+---
+import type { Locale } from "../../data/i18n";
+
+interface Props {
+  lang?: Locale;
+  klinikHref?: string;
+  waUrl?: string;
+}
+
+const {
+  lang = "en",
+  klinikHref = "/klinik-digital",
+  waUrl = "https://wa.me/6285183131249",
+} = Astro.props;
+
+const isId = lang === "id";
+
+const headingStart = isId ? "Pilih Jalur yang Salah, " : "Pick the Wrong Path, ";
+const headingAccent = isId ? "Bayar Dua Kali." : "Pay Twice.";
+const subheading = isId
+  ? "Saat ini admin atau tim internal bisa membuat tools sendiri dengan AI. Hal terpenting adalah memastikan sistemnya aman, rapi, dan sesuai proses bisnis Anda."
+  : "Teams can spin up internal tools with AI fast today. What matters most is making sure the system stays secure, maintainable, and aligned with your workflow.";
+
+const paths = isId
+  ? [
+      {
+        key: "saas",
+        label: "01",
+        title: "SaaS Generik",
+        subtitle: "Langganan bulanan serba-rata",
+        points: [
+          { ok: true, text: "Cepat mulai untuk kebutuhan standar." },
+          { ok: false, text: "Tim dipaksa menyesuaikan diri dengan alur tools." },
+          { ok: false, text: "Biaya langganan per-user terus membengkak." },
+          { ok: false, text: "Data & aturan bisnis terkunci di vendor." },
+        ],
+        verdict: "Cocok jika proses bisnis masih sangat standar.",
+        highlight: false,
+      },
+      {
+        key: "ai",
+        label: "02",
+        title: "Prototype Vibecoder / Mandiri",
+        subtitle: "Dibuat cepat oleh admin atau AI prompt",
+        points: [
+          { ok: true, text: "Bagus untuk eksperimen & validasi ide cepat." },
+          { ok: false, text: "Rapuh saat dipakai banyak user & data nyata." },
+          { ok: false, text: "Rawan celah keamanan, bug, dan data hilang." },
+          { ok: false, text: "Sulit dirawat saat pembuatnya pindah atau sibuk." },
+        ],
+        verdict: "Punya prototype internal? Bawa ke Klinik Digital.",
+        ctaLabel: "Kunjungi Klinik Digital",
+        ctaHref: klinikHref,
+        highlight: false,
+      },
+      {
+        key: "crediblemark",
+        label: "03",
+        title: "Crediblemark",
+        subtitle: "Custom system & production hardening",
+        points: [
+          { ok: true, text: "Sistem mengikuti workflow unik perusahaan Anda." },
+          { ok: true, text: "Ubah prototype vibecoder internal jadi sistem siap produksi." },
+          { ok: true, text: "100% hak milik kode, database, & dokumentasi." },
+          { ok: true, text: "Blueprint tertulis & garansi bug 90 hari." },
+        ],
+        verdict: "Satu fondasi rapi untuk jangka panjang bisnis.",
+        ctaLabel: "Diskusi Jalur Terbaik",
+        ctaHref: waUrl,
+        external: true,
+        highlight: true,
+      },
+    ]
+  : [
+      {
+        key: "saas",
+        label: "01",
+        title: "Generic SaaS",
+        subtitle: "One-size-fits-all monthly subscriptions",
+        points: [
+          { ok: true, text: "Fast start for very standard needs." },
+          { ok: false, text: "Your team bends around rigid software limits." },
+          { ok: false, text: "Per-user subscription fees keep climbing." },
+          { ok: false, text: "Data and business logic stay locked in vendor silos." },
+        ],
+        verdict: "Good fit only if your workflow is completely standard.",
+        highlight: false,
+      },
+      {
+        key: "ai",
+        label: "02",
+        title: "DIY / Vibecoder Prototype",
+        subtitle: "Built quickly with AI prompts or internal staff",
+        points: [
+          { ok: true, text: "Great for fast experiments and idea validation." },
+          { ok: false, text: "Brittle under real users and daily production data." },
+          { ok: false, text: "Prone to security gaps, silent bugs, and data loss." },
+          { ok: false, text: "Hard to maintain when the builder gets busy or leaves." },
+        ],
+        verdict: "Already have an internal prototype? Visit Digital Clinic.",
+        ctaLabel: "Explore Digital Clinic",
+        ctaHref: klinikHref,
+        highlight: false,
+      },
+      {
+        key: "crediblemark",
+        label: "03",
+        title: "Crediblemark",
+        subtitle: "Custom systems & production hardening",
+        points: [
+          { ok: true, text: "Software shaped around your actual workflow." },
+          { ok: true, text: "Turn internal vibecoder tools into production systems." },
+          { ok: true, text: "Full ownership of code, database, and docs." },
+          { ok: true, text: "Written blueprint & 90-day bug warranty." },
+        ],
+        verdict: "One clean foundation built to last.",
+        ctaLabel: "Discuss the Right Path",
+        ctaHref: waUrl,
+        external: true,
+        highlight: true,
+      },
+    ];
+---
+
+<section id="bandingkan-jalur" class="py-14 md:py-24 bg-zinc-950 border-b border-zinc-800 relative reveal">
+  <div class="container mx-auto px-6 max-w-6xl">
+    <div class="max-w-3xl mb-10 md:mb-12">
+      <h2 class="text-3xl md:text-4xl lg:text-5xl font-black text-white tracking-tight leading-[1.08] mb-3">
+        {headingStart}<span class="text-brand-yellow">{headingAccent}</span>
+      </h2>
+      <p class="text-zinc-300 text-base md:text-lg leading-relaxed">
+        {subheading}
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 items-stretch">
+      {paths.map((item) => (
+        <div
+          class:list={[
+            "rounded-2xl p-6 flex flex-col justify-between gap-6",
+            item.highlight
+              ? "bg-brand-yellow text-black border-2 border-black sm:col-span-2 lg:col-span-1"
+              : "bg-black text-white border border-zinc-700",
+          ]}
+        >
+          <div class="space-y-5">
+            <div>
+              <span
+                class:list={[
+                  "font-mono text-xs font-bold",
+                  item.highlight ? "text-black/80" : "text-zinc-400",
+                ]}
+              >
+                {item.label}
+              </span>
+              <h3 class:list={["text-2xl font-black tracking-tight mt-1", item.highlight ? "text-black" : "text-white"]}>
+                {item.title}
+              </h3>
+              <p class:list={["text-xs font-medium mt-1", item.highlight ? "text-black/80" : "text-zinc-400"]}>
+                {item.subtitle}
+              </p>
+            </div>
+
+            <ul class:list={["space-y-3 pt-4 border-t", item.highlight ? "border-black/20" : "border-zinc-800"]}>
+              {item.points.map((pt) => (
+                <li class="flex items-start gap-2.5 text-sm leading-snug">
+                  {pt.ok ? (
+                    <svg
+                      class:list={["w-4 h-4 shrink-0 mt-0.5", item.highlight ? "text-black" : "text-emerald-400"]}
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="3"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M20 6 9 17l-5-5"></path>
+                    </svg>
+                  ) : (
+                    <svg
+                      class="w-4 h-4 shrink-0 mt-0.5 text-red-400"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="3"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M18 6 6 18"></path>
+                      <path d="m6 6 12 12"></path>
+                    </svg>
+                  )}
+                  <span class={item.highlight ? "text-black font-semibold" : "text-zinc-200"}>
+                    {pt.text}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div class:list={["pt-4 border-t space-y-3", item.highlight ? "border-black/20" : "border-zinc-800"]}>
+            <p class:list={["text-xs font-semibold", item.highlight ? "text-black/85" : "text-zinc-400"]}>
+              {item.verdict}
+            </p>
+            {item.ctaHref && item.ctaLabel && (
+              <a
+                href={item.ctaHref}
+                target={item.external ? "_blank" : undefined}
+                rel={item.external ? "noopener noreferrer" : undefined}
+                class:list={[
+                  "w-full min-h-[44px] px-4 rounded-lg font-black text-xs inline-flex items-center justify-center whitespace-nowrap transition-colors",
+                  item.highlight
+                    ? "bg-black text-brand-yellow hover:bg-zinc-900"
+                    : "bg-zinc-900 text-white border border-zinc-500 hover:border-brand-yellow hover:text-brand-yellow",
+                ]}
+              >
+                {item.ctaLabel}
+              </a>
+            )}
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>

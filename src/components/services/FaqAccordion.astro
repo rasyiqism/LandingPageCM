@@ -1,0 +1,45 @@
+---
+export interface FaqEntry {
+  question: string;
+  answer: string;
+}
+
+interface Props {
+  items: FaqEntry[];
+  accent?: "yellow" | "amber";
+}
+
+const { items } = Astro.props;
+---
+
+<div class="space-y-4 max-w-4xl mx-auto">
+  {items.map((item) => (
+    <details class="group rounded-2xl border border-zinc-500 bg-zinc-950 overflow-hidden transition-colors duration-200 hover:border-brand-yellow">
+      <summary class="w-full min-h-[44px] flex items-center justify-between gap-4 p-5 sm:p-6 text-left cursor-pointer list-none select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-yellow">
+        <span class="font-bold text-sm sm:text-base text-white transition-colors group-hover:text-brand-yellow">
+          {item.question}
+        </span>
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          class="w-5 h-5 text-zinc-400 shrink-0 transition-transform duration-200 group-open:rotate-180 group-open:text-brand-yellow"
+          aria-hidden="true"
+        >
+          <path d="m6 9 6 6 6-6" />
+        </svg>
+      </summary>
+      <div class="border-t border-white/10">
+        <p class="p-5 sm:p-6 text-xs sm:text-sm text-zinc-300 leading-relaxed">
+          {item.answer}
+        </p>
+      </div>
+    </details>
+  ))}
+</div>

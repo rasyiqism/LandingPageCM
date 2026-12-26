@@ -1,0 +1,276 @@
+---
+import type { ClientLogo } from "../../data/clients";
+
+interface Props {
+  clients: ClientLogo[];
+  heading?: string;
+}
+
+const {
+  clients = [],
+  heading = "Pernah Bekerja Sama dengan Brand, Media, dan Lembaga",
+} = Astro.props;
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+const withBase = (path: string) => {
+  if (/^https?:\/\//.test(path)) return path;
+  const clean = path.startsWith("/") ? path : `/${path}`;
+  return `${base}${clean}` || "/";
+};
+
+const half = Math.ceil(clients.length / 2);
+const rowOne = clients.slice(0, half);
+const rowTwo = clients.slice(half);
+---
+
+{clients.length > 0 && (
+  <section id="klien" class="relative py-12 md:py-14 bg-[#111114] text-white border-y border-zinc-800 overflow-hidden reveal">
+    <!-- Top studio hairline shimmer + subtle overhead spotlight -->
+    <div
+      class="pointer-events-none absolute inset-x-0 top-0 h-px"
+      style="background: linear-gradient(to right, transparent, rgba(239, 191, 4, 0.55), transparent);"
+      aria-hidden="true"
+    ></div>
+    <div
+      class="pointer-events-none absolute inset-0"
+      style="background: radial-gradient(ellipse 65% 55% at 50% 0%, rgba(255, 255, 255, 0.06), transparent 72%);"
+      aria-hidden="true"
+    ></div>
+
+    <div class="container mx-auto px-6 max-w-4xl text-center mb-7 md:mb-8 space-y-2.5 relative">
+      <h2 class="text-xl sm:text-2xl md:text-3xl font-black tracking-tight text-white leading-snug">
+        {heading}
+      </h2>
+      <div class="mx-auto h-1 w-12 bg-brand-yellow" aria-hidden="true"></div>
+    </div>
+
+    <!-- Clean Flush Hairline Cell Marquee (softly blurred at rest, crisp optical cursor lens on desktop) -->
+    <div
+      data-lens-wrap
+      class="logo-marquee-wrap relative overflow-hidden border-y border-white/10 divide-y divide-white/10 md:cursor-crosshair"
+    >
+      <!-- Row 1 -->
+      <div class="logo-marquee-viewport overflow-hidden">
+        <div class="logo-marquee-track logo-marquee-left flex w-max items-stretch">
+          {[...rowOne, ...rowOne].map((client, i) => (
+            <div
+              aria-hidden={i >= rowOne.length ? "true" : undefined}
+              class:list={[
+                "group shrink-0 flex items-center justify-center w-[132px] h-[48px] sm:w-[156px] sm:h-[54px] px-4 py-2 overflow-hidden border-r",
+                client.tileBg ? "border-white/10" : "border-zinc-200",
+              ]}
+              style={`background-color: ${client.tileBg ?? "#FFFFFF"};`}
+            >
+              <img
+                src={withBase(client.logo)}
+                alt={i >= rowOne.length ? "" : `Logo ${client.name}`}
+                width={client.width}
+                height={client.height}
+                loading="lazy"
+                decoding="async"
+                class="max-h-full max-w-full w-auto h-auto object-contain select-none transition-transform duration-300 group-hover:scale-105"
+              />
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <!-- Row 2 -->
+      {rowTwo.length > 0 && (
+        <div class="logo-marquee-viewport overflow-hidden">
+          <div class="logo-marquee-track logo-marquee-right flex w-max items-stretch">
+            {[...rowTwo, ...rowTwo].map((client, i) => (
+              <div
+                aria-hidden={i >= rowTwo.length ? "true" : undefined}
+                class:list={[
+                  "group shrink-0 flex items-center justify-center w-[132px] h-[48px] sm:w-[156px] sm:h-[54px] px-4 py-2 overflow-hidden border-r",
+                  client.tileBg ? "border-white/10" : "border-zinc-200",
+                ]}
+                style={`background-color: ${client.tileBg ?? "#FFFFFF"};`}
+              >
+                <img
+                  src={withBase(client.logo)}
+                  alt={i >= rowTwo.length ? "" : `Logo ${client.name}`}
+                  width={client.width}
+                  height={client.height}
+                  loading="lazy"
+                  decoding="async"
+                  class="max-h-full max-w-full w-auto h-auto object-contain select-none transition-transform duration-300 group-hover:scale-105"
+                />
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      <!-- Soft blur layer with live circular cutout around cursor (hidden on touch devices) -->
+      <div class="lens-blur-overlay pointer-events-none absolute inset-0 z-10 border-t-0" aria-hidden="true"></div>
+      <!-- Optical glass lens ring following cursor -->
+      <div class="lens-ring pointer-events-none absolute top-0 left-0 z-20 rounded-full" aria-hidden="true"></div>
+    </div>
+  </section>
+)}
+
+<script>
+  document.querySelectorAll<HTMLElement>("[data-lens-wrap]").forEach((wrap) => {
+    const ring = wrap.querySelector<HTMLElement>(".lens-ring");
+    if (!ring) return;
+
+    const LENS_RADIUS = 78;
+    let targetX = -999;
+    let targetY = -999;
+    let currentX = -999;
+    let currentY = -999;
+    let targetR = 0;
+    let currentR = 0;
+    let rafId = 0;
+
+    const applyVars = () => {
+      wrap.style.setProperty("--lx", `${currentX.toFixed(1)}px`);
+      wrap.style.setProperty("--ly", `${currentY.toFixed(1)}px`);
+      wrap.style.setProperty("--lr", `${Math.max(0, currentR).toFixed(1)}px`);
+      wrap.style.setProperty("--lr-feather", `${Math.max(0, currentR + 8).toFixed(1)}px`);
+      const scale = currentR / LENS_RADIUS;
+      ring.style.transform = `translate3d(${(currentX - LENS_RADIUS).toFixed(1)}px, ${(currentY - LENS_RADIUS).toFixed(1)}px, 0) scale(${Math.max(0.01, scale).toFixed(3)})`;
+      ring.style.opacity = scale.toFixed(3);
+    };
+
+    const tick = () => {
+      rafId = 0;
+      const dx = targetX - currentX;
+      const dy = targetY - currentY;
+      const dr = targetR - currentR;
+
+      currentX += dx * 0.24;
+      currentY += dy * 0.24;
+      currentR += dr * 0.2;
+
+      applyVars();
+
+      if (Math.abs(dx) > 0.25 || Math.abs(dy) > 0.25 || Math.abs(dr) > 0.25) {
+        rafId = requestAnimationFrame(tick);
+      } else {
+        currentX = targetX;
+        currentY = targetY;
+        currentR = targetR;
+        applyVars();
+      }
+    };
+
+    const schedule = () => {
+      if (!rafId) rafId = requestAnimationFrame(tick);
+    };
+
+    const setFromEvent = (e: PointerEvent) => {
+      const rect = wrap.getBoundingClientRect();
+      targetX = e.clientX - rect.left;
+      targetY = e.clientY - rect.top;
+    };
+
+    wrap.addEventListener("pointerenter", (e) => {
+      if (e.pointerType !== "mouse" && e.pointerType !== "pen") return;
+      setFromEvent(e);
+      if (currentR < 1) {
+        currentX = targetX;
+        currentY = targetY;
+      }
+      targetR = LENS_RADIUS;
+      schedule();
+    });
+
+    wrap.addEventListener("pointermove", (e) => {
+      if (e.pointerType !== "mouse" && e.pointerType !== "pen") return;
+      setFromEvent(e);
+      if (targetR === 0) targetR = LENS_RADIUS;
+      schedule();
+    });
+
+    wrap.addEventListener("pointerleave", () => {
+      targetR = 0;
+      schedule();
+    });
+  });
+</script>
+
+<style>
+  .logo-marquee-viewport {
+    mask-image: linear-gradient(to right, transparent, black 6%, black 94%, transparent);
+    -webkit-mask-image: linear-gradient(to right, transparent, black 6%, black 94%, transparent);
+  }
+
+  .logo-marquee-left {
+    animation: cm-marquee-left 40s linear infinite;
+    will-change: transform;
+  }
+
+  .logo-marquee-right {
+    animation: cm-marquee-right 44s linear infinite;
+    will-change: transform;
+  }
+
+  .logo-marquee-wrap:hover .logo-marquee-track {
+    animation-play-state: paused;
+  }
+
+  .lens-blur-overlay {
+    backdrop-filter: blur(2.5px) saturate(0.6) brightness(0.76);
+    -webkit-backdrop-filter: blur(2.5px) saturate(0.6) brightness(0.76);
+    mask-image: radial-gradient(
+      circle var(--lr-feather, 0px) at var(--lx, -999px) var(--ly, -999px),
+      transparent 0%,
+      transparent var(--lr, 0px),
+      black 100%
+    );
+    -webkit-mask-image: radial-gradient(
+      circle var(--lr-feather, 0px) at var(--lx, -999px) var(--ly, -999px),
+      transparent 0%,
+      transparent var(--lr, 0px),
+      black 100%
+    );
+  }
+
+  .lens-ring {
+    width: 156px;
+    height: 156px;
+    opacity: 0;
+    border: 1.5px solid rgba(239, 191, 4, 0.58);
+    background: linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.2) 0%,
+      transparent 42%,
+      transparent 74%,
+      rgba(239, 191, 4, 0.12) 100%
+    );
+    box-shadow:
+      0 0 0 1px rgba(0, 0, 0, 0.35),
+      inset 0 0 22px rgba(255, 255, 255, 0.14);
+    backdrop-filter: brightness(1.06) contrast(1.05) saturate(1.1);
+    -webkit-backdrop-filter: brightness(1.06) contrast(1.05) saturate(1.1);
+    will-change: transform, opacity;
+  }
+
+  @media (hover: none), (pointer: coarse) {
+    .lens-blur-overlay,
+    .lens-ring {
+      display: none;
+    }
+  }
+
+  @keyframes cm-marquee-left {
+    from {
+      transform: translate3d(0, 0, 0);
+    }
+    to {
+      transform: translate3d(-50%, 0, 0);
+    }
+  }
+
+  @keyframes cm-marquee-right {
+    from {
+      transform: translate3d(-50%, 0, 0);
+    }
+    to {
+      transform: translate3d(0, 0, 0);
+    }
+  }
+</style>

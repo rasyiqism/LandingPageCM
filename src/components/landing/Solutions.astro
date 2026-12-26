@@ -1,0 +1,268 @@
+---
+interface DossierItem {
+  key: string;
+  num: string;
+  tabLabel: string;
+  title: string;
+  desc: string;
+  tags: string[];
+  priceLabel: string;
+  ctaLabel: string;
+  href: string;
+  theme: "paper" | "stone" | "yellow" | "charcoal";
+}
+
+interface Props {
+  title?: string;
+  subtitle?: string;
+  tabAriaLabel?: string;
+  defaultKey?: string;
+  items?: DossierItem[];
+}
+
+const {
+  title = "Layanan yang Kami Kerjakan",
+  subtitle = "Empat jalur kerja yang jelas. Pilih tab sesuai kebutuhan bisnis Anda untuk melihat detail dan kisaran biayanya.",
+  tabAriaLabel = "Kategori Layanan Crediblemark",
+  defaultKey = "custom",
+  items = [],
+} = Astro.props;
+
+const themeStyles: Record<
+  DossierItem["theme"],
+  {
+    tabBg: string;
+    tabText: string;
+    panelBg: string;
+    panelText: string;
+    subText: string;
+    chipBorder: string;
+    chipBg: string;
+    btnBg: string;
+    btnText: string;
+    btnHover: string;
+    rule: string;
+  }
+> = {
+  paper: {
+    tabBg: "bg-[#FAFAFA]",
+    tabText: "text-black",
+    panelBg: "bg-[#FAFAFA]",
+    panelText: "text-black",
+    subText: "text-zinc-800",
+    chipBorder: "border-black/25",
+    chipBg: "bg-black/5",
+    btnBg: "bg-black",
+    btnText: "text-brand-yellow",
+    btnHover: "hover:bg-zinc-800",
+    rule: "border-black/15",
+  },
+  stone: {
+    tabBg: "bg-zinc-200",
+    tabText: "text-black",
+    panelBg: "bg-zinc-200",
+    panelText: "text-black",
+    subText: "text-zinc-800",
+    chipBorder: "border-black/25",
+    chipBg: "bg-black/5",
+    btnBg: "bg-black",
+    btnText: "text-brand-yellow",
+    btnHover: "hover:bg-zinc-800",
+    rule: "border-black/15",
+  },
+  yellow: {
+    tabBg: "bg-brand-yellow",
+    tabText: "text-black",
+    panelBg: "bg-brand-yellow",
+    panelText: "text-black",
+    subText: "text-black/85",
+    chipBorder: "border-black/30",
+    chipBg: "bg-black/10",
+    btnBg: "bg-black",
+    btnText: "text-white",
+    btnHover: "hover:bg-zinc-900",
+    rule: "border-black/20",
+  },
+  charcoal: {
+    tabBg: "bg-zinc-900",
+    tabText: "text-white",
+    panelBg: "bg-zinc-900",
+    panelText: "text-white",
+    subText: "text-zinc-300",
+    chipBorder: "border-zinc-500",
+    chipBg: "bg-black/40",
+    btnBg: "bg-brand-yellow",
+    btnText: "text-black",
+    btnHover: "hover:bg-white",
+    rule: "border-zinc-700",
+  },
+};
+
+const activeIndex = Math.max(0, items.findIndex((i) => i.key === defaultKey));
+---
+
+<section id="solusi" class="py-14 md:py-24 bg-black border-b border-zinc-800 relative reveal" data-dossier>
+  <div class="container mx-auto px-6 max-w-6xl">
+    <!-- Section Heading -->
+    <div class="max-w-2xl mb-10 md:mb-12">
+      <h2 class="text-3xl md:text-4xl lg:text-5xl font-black text-white mb-3 tracking-tight leading-[1.08]">
+        {title}
+      </h2>
+      <p class="text-zinc-300 text-base md:text-lg leading-relaxed">
+        {subtitle}
+      </p>
+    </div>
+
+    <!-- Dossier Folder Tabs -->
+    <div
+      class="flex items-end gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar"
+      role="tablist"
+      aria-label={tabAriaLabel}
+    >
+      {items.map((item, idx) => {
+        const s = themeStyles[item.theme];
+        const isActive = idx === activeIndex;
+        return (
+          <button
+            type="button"
+            role="tab"
+            id={`dossier-tab-${item.key}`}
+            aria-controls={`dossier-panel-${item.key}`}
+            aria-selected={isActive ? "true" : "false"}
+            tabindex={isActive ? 0 : -1}
+            data-dossier-tab={idx}
+            class:list={[
+              "dossier-tab shrink-0 min-h-[48px] px-4 sm:px-6 rounded-t-xl font-black text-xs sm:text-sm tracking-wide whitespace-nowrap transition-transform duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-yellow",
+              s.tabBg,
+              s.tabText,
+              item.theme === "charcoal" && "border-t border-x border-zinc-600",
+              isActive ? "opacity-100 translate-y-0" : "opacity-65 translate-y-1 hover:opacity-90",
+            ]}
+          >
+            <span class="font-mono mr-1.5 opacity-75">{item.num}</span>
+            {item.tabLabel}
+          </button>
+        );
+      })}
+    </div>
+
+    <!-- Dossier Active Sheet Panels -->
+    <div class="relative">
+      {items.map((item, idx) => {
+        const s = themeStyles[item.theme];
+        const isActive = idx === activeIndex;
+        return (
+          <div
+            role="tabpanel"
+            id={`dossier-panel-${item.key}`}
+            aria-labelledby={`dossier-tab-${item.key}`}
+            hidden={!isActive}
+            data-dossier-panel={idx}
+            class:list={[
+              "rounded-b-2xl rounded-tr-2xl p-6 sm:p-8 md:p-10 transition-colors",
+              s.panelBg,
+              s.panelText,
+              item.theme === "charcoal" && "border border-zinc-600",
+            ]}
+          >
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+              <!-- Left Info -->
+              <div class="lg:col-span-8 space-y-5">
+                <div class="flex items-baseline gap-3">
+                  <span class="font-mono text-sm font-black opacity-75">{item.num}</span>
+                  <h3 class="text-2xl sm:text-3xl md:text-4xl font-black tracking-tight leading-tight">
+                    {item.title}
+                  </h3>
+                </div>
+
+                <p class:list={["text-sm sm:text-base md:text-lg leading-relaxed max-w-2xl", s.subText]}>
+                  {item.desc}
+                </p>
+
+                <ul class="flex flex-wrap gap-2 pt-1">
+                  {item.tags.map((tag) => (
+                    <li
+                      class:list={[
+                        "px-3 py-1.5 rounded-lg border text-xs font-bold",
+                        s.chipBorder,
+                        s.chipBg,
+                      ]}
+                    >
+                      {tag}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <!-- Right Price & Action -->
+              <div class:list={["lg:col-span-4 lg:border-l lg:pl-8 pt-6 lg:pt-0 border-t lg:border-t-0 flex flex-col gap-4 items-start lg:items-end lg:text-right", s.rule]}>
+                <div>
+                  <p class:list={["text-xs font-semibold", s.subText]}>Estimasi awal</p>
+                  <p class="text-2xl font-black tracking-tight mt-0.5">{item.priceLabel}</p>
+                </div>
+
+                <a
+                  href={item.href}
+                  class:list={[
+                    "w-full sm:w-auto inline-flex items-center justify-center gap-2 min-h-[48px] px-6 rounded-lg font-black text-sm whitespace-nowrap transition-colors",
+                    s.btnBg,
+                    s.btnText,
+                    s.btnHover,
+                  ]}
+                >
+                  {item.ctaLabel}
+                  <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M5 12h14"></path>
+                    <path d="m12 5 7 7-7 7"></path>
+                  </svg>
+                </a>
+              </div>
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-dossier]').forEach((root) => {
+    const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-dossier-tab]'));
+    const panels = Array.from(root.querySelectorAll<HTMLElement>('[data-dossier-panel]'));
+
+    const activate = (idx: number, focus = false) => {
+      tabs.forEach((tab, i) => {
+        const selected = i === idx;
+        tab.setAttribute('aria-selected', String(selected));
+        tab.tabIndex = selected ? 0 : -1;
+        tab.classList.toggle('opacity-100', selected);
+        tab.classList.toggle('translate-y-0', selected);
+        tab.classList.toggle('opacity-65', !selected);
+        tab.classList.toggle('translate-y-1', !selected);
+        if (selected && focus) tab.focus();
+      });
+      panels.forEach((panel, i) => {
+        panel.hidden = i !== idx;
+      });
+    };
+
+    tabs.forEach((tab, idx) => {
+      tab.addEventListener('click', () => activate(idx));
+      tab.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          activate((idx + 1) % tabs.length, true);
+        } else if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          activate((idx - 1 + tabs.length) % tabs.length, true);
+        } else if (e.key === 'Home') {
+          e.preventDefault();
+          activate(0, true);
+        } else if (e.key === 'End') {
+          e.preventDefault();
+          activate(tabs.length - 1, true);
+        }
+      });
+    });
+  });
+</script>

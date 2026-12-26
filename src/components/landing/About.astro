@@ -1,0 +1,217 @@
+---
+interface Props {
+  role?: string;
+  quote?: string;
+  description?: string;
+  badge?: string;
+  ctaLabel?: string;
+  ctaHref?: string;
+  hintPrefix?: string;
+  ariaLabel?: string;
+  layers?: [
+    { title: string; subtitle: string },
+    { title: string; subtitle: string },
+    { title: string; subtitle: string },
+    { title: string; subtitle: string },
+  ];
+}
+
+const {
+  role = "Pendekatan Crediblemark",
+  quote = "Mulai dari Masalah Bisnis.",
+  description = "Sistem yang baik tidak dimulai dari daftar fitur. Proses kerja, kebutuhan pengguna, hambatan, dan tujuan bisnis perlu dipahami terlebih dahulu.\n\nSetelah masalahnya jelas, barulah ditentukan apakah solusinya berupa perbaikan proses, website, aplikasi khusus, integrasi, automasi, atau penggunaan tools yang sudah tersedia.",
+  badge = "Analisis Sebelum Kode",
+  ctaLabel = "Lihat Alur Kerja",
+  ctaHref = "#workflow",
+  hintPrefix = "Klik atau arahkan kursor untuk memisahkan 4 layer",
+  ariaLabel = "Pisahkan atau satukan layer arsitektur sistem",
+  layers = [
+    { title: "Audit & Blueprint", subtitle: "Alur Kerja & Ruang Lingkup" },
+    { title: "Database & Data", subtitle: "Sumber Data Tunggal" },
+    { title: "API & Automasi", subtitle: "Integrasi & Notifikasi" },
+    { title: "Sistem Siap Pakai", subtitle: "Web, Portal & Dashboard" },
+  ],
+} = Astro.props;
+---
+
+<section id="pendekatan-kami" class="py-14 md:py-24 bg-zinc-950 overflow-hidden relative border-b border-zinc-800 reveal">
+  <div class="container mx-auto px-6 relative z-10 max-w-6xl">
+    <div class="flex flex-col lg:flex-row items-center gap-12 lg:gap-20">
+      <!-- Left Side: Interactive Isometric 3D System Architecture Stack (Click/Tap & Hover) -->
+      <div class="shrink-0 relative w-full max-w-lg lg:w-[48%] mx-auto lg:mx-0 flex flex-col items-center">
+        <button
+          type="button"
+          data-iso-toggle
+          aria-expanded="false"
+          aria-label={ariaLabel}
+          class="iso-stage relative w-full aspect-[4/3] flex items-center justify-center select-none bg-transparent border-0 p-0 rounded-2xl focus-visible:outline-2 focus-visible:outline-brand-yellow focus-visible:outline-offset-4"
+        >
+          <span class="iso-stack relative block w-[220px] h-[220px] sm:w-[260px] sm:h-[260px]">
+            <!-- Base outline plate -->
+            <span class="iso-plate iso-base block absolute inset-0 rounded-2xl border border-brand-yellow/35 bg-black"></span>
+
+            <!-- Layer 01: Analisis & Blueprint -->
+            <span class="iso-plate iso-layer-1 absolute inset-0 rounded-2xl border border-zinc-600 bg-zinc-950 p-5 flex flex-col justify-between text-left">
+              <span class="flex items-center justify-between">
+                <span class="font-mono text-xs font-bold text-zinc-400">01</span>
+                <span class="w-2 h-2 rounded-full bg-zinc-500"></span>
+              </span>
+              <span>
+                <span class="block font-black text-sm text-white uppercase tracking-tight">{layers[0].title}</span>
+                <span class="block text-xs text-zinc-400 mt-0.5">{layers[0].subtitle}</span>
+              </span>
+            </span>
+
+            <!-- Layer 02: Database Terpusat -->
+            <span class="iso-plate iso-layer-2 absolute inset-0 rounded-2xl border border-zinc-500 bg-zinc-900 p-5 flex flex-col justify-between text-left">
+              <span class="flex items-center justify-between">
+                <span class="font-mono text-xs font-bold text-zinc-300">02</span>
+                <span class="w-2 h-2 rounded-full bg-zinc-300"></span>
+              </span>
+              <span>
+                <span class="block font-black text-sm text-white uppercase tracking-tight">{layers[1].title}</span>
+                <span class="block text-xs text-zinc-300 mt-0.5">{layers[1].subtitle}</span>
+              </span>
+            </span>
+
+            <!-- Layer 03: API & Automasi -->
+            <span class="iso-plate iso-layer-3 absolute inset-0 rounded-2xl border border-brand-yellow/70 bg-zinc-950 p-5 flex flex-col justify-between text-left">
+              <span class="flex items-center justify-between">
+                <span class="font-mono text-xs font-bold text-brand-yellow">03</span>
+                <span class="w-2 h-2 rounded-full bg-brand-yellow"></span>
+              </span>
+              <span>
+                <span class="block font-black text-sm text-white uppercase tracking-tight">{layers[2].title}</span>
+                <span class="block text-xs text-zinc-300 mt-0.5">{layers[2].subtitle}</span>
+              </span>
+            </span>
+
+            <!-- Layer 04: Antarmuka Bisnis -->
+            <span class="iso-plate iso-layer-4 absolute inset-0 rounded-2xl border-2 border-black bg-brand-yellow p-5 flex flex-col justify-between text-left">
+              <span class="flex items-center justify-between">
+                <span class="font-mono text-xs font-black text-black">04</span>
+                <span class="w-2 h-2 rounded-full bg-black"></span>
+              </span>
+              <span>
+                <span class="block font-black text-base text-black uppercase tracking-tight leading-tight">{layers[3].title}</span>
+                <span class="block text-xs font-bold text-black/80 mt-1">{layers[3].subtitle}</span>
+              </span>
+            </span>
+          </span>
+        </button>
+
+        <p class="text-xs text-zinc-400 mt-4 text-center" data-iso-hint>
+          {hintPrefix} ({badge})
+        </p>
+      </div>
+
+      <!-- Right Side: Content -->
+      <div class="flex-1 space-y-6 text-center lg:text-left">
+        <div class="space-y-3">
+          <p class="text-brand-yellow text-xs font-bold uppercase tracking-wider">
+            {role}
+          </p>
+          <h2 class="text-3xl md:text-4xl font-black text-white leading-[1.12] tracking-tight">
+            &ldquo;{quote}&rdquo;
+          </h2>
+        </div>
+
+        <div class="max-w-2xl mx-auto lg:mx-0 space-y-6">
+          <p class="text-zinc-300 leading-relaxed text-sm sm:text-base md:text-lg whitespace-pre-line">
+            {description}
+          </p>
+
+          <div class="pt-2 flex justify-center lg:justify-start">
+            <a
+              href={ctaHref}
+              class="inline-flex items-center gap-2 min-h-[48px] px-6 rounded-lg bg-brand-yellow hover:bg-white text-black font-black text-sm transition-colors"
+            >
+              {ctaLabel}
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12h14"></path>
+                <path d="m12 5 7 7-7 7"></path>
+              </svg>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .iso-stage {
+    perspective: 1100px;
+  }
+
+  .iso-stack {
+    transform-style: preserve-3d;
+    transform: rotateX(55deg) rotateZ(-36deg);
+    transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .iso-stage:hover .iso-stack,
+  .iso-stage[aria-expanded="true"] .iso-stack {
+    transform: rotateX(50deg) rotateZ(-28deg);
+  }
+
+  .iso-plate {
+    transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .iso-base {
+    transform: translateZ(-26px);
+  }
+
+  .iso-layer-1 {
+    transform: translateZ(0px);
+  }
+
+  .iso-layer-2 {
+    transform: translateZ(24px);
+  }
+
+  .iso-layer-3 {
+    transform: translateZ(48px);
+  }
+
+  .iso-layer-4 {
+    transform: translateZ(72px);
+  }
+
+  .iso-stage:hover .iso-base,
+  .iso-stage[aria-expanded="true"] .iso-base {
+    transform: translateZ(-34px);
+  }
+
+  .iso-stage:hover .iso-layer-2,
+  .iso-stage[aria-expanded="true"] .iso-layer-2 {
+    transform: translateZ(42px);
+  }
+
+  .iso-stage:hover .iso-layer-3,
+  .iso-stage[aria-expanded="true"] .iso-layer-3 {
+    transform: translateZ(84px);
+  }
+
+  .iso-stage:hover .iso-layer-4,
+  .iso-stage[aria-expanded="true"] .iso-layer-4 {
+    transform: translateZ(126px);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .iso-stack,
+    .iso-plate {
+      transition: none !important;
+    }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-iso-toggle]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const expanded = btn.getAttribute('aria-expanded') === 'true';
+      btn.setAttribute('aria-expanded', String(!expanded));
+    });
+  });
+</script>

@@ -1,0 +1,33 @@
+# Crediblemark
+
+> Digital solutions agency combining AI-accelerated engineering with senior human oversight for fast, reliable websites and web applications.
+
+## About
+
+Crediblemark is a professional software development and digital agency in Indonesia. We build custom WordPress sites, rescue and repair broken vibecoding/AI-generated web apps, and deliver bespoke business websites and digital systems with transparent pricing and warranty protection.
+
+## Contact
+
+- WhatsApp / Phone: +6285183131249
+- Email: support@crediblemark.com
+- Website: https://crediblemark.com
+- Blog / Insight: https://blog.crediblemark.com
+- GitHub: https://github.com/crediblemark-official
+
+## Pages
+
+- [Home](https://crediblemark.com/): Main landing page with agency overview, solutions, workflow, testimonials, guarantee, and FAQ
+- [Portfolio](https://crediblemark.com/portfolio): Showcase of completed projects and open-source repositories
+- [Web Marketing](https://crediblemark.com/website-bisnis): Company profiles, landing pages, and SEO blogs built for leads and credibility
+- [E-Commerce](https://crediblemark.com/toko-online): Brand-owned online stores with checkout, shipping rates, and payment gateway without marketplace commissions
+- [Custom Systems](https://crediblemark.com/custom-systems): Tailored business systems (CRM, dashboards, booking, portals) built around company workflows instead of rigid SaaS
+- [Klinik Digital](https://crediblemark.com/klinik-digital): Audit, debugging, and production hardening for AI-built internal prototypes and broken websites
+- [Contact](https://crediblemark.com/contact): Direct WhatsApp and email contact information
+- [Guarantee](https://crediblemark.com/guarantee): Service warranty terms and coverage
+- [Privacy Policy](https://crediblemark.com/privacy): Privacy policy
+- [Terms of Service](https://crediblemark.com/terms): Terms of service
+
+## Technical Details
+
+- Sitemap: https://crediblemark.com/sitemap-index.xml
+- Robots: https://crediblemark.com/robots.txt

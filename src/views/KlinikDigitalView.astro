@@ -1,0 +1,257 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import PricingCalculator from "../components/services/PricingCalculator.astro";
+import FaqAccordion from "../components/services/FaqAccordion.astro";
+import { type Locale, localizedPath } from "../data/i18n";
+import { getSiteConfig } from "../data/site";
+import { getWebRepairService } from "../data/services";
+
+interface Props {
+  lang?: Locale;
+}
+
+const { lang = "en" } = Astro.props;
+const isId = lang === "id";
+const siteConfig = getSiteConfig(lang);
+const service = getWebRepairService(lang);
+const path = (p: string) => localizedPath(p, lang, import.meta.env.BASE_URL);
+
+const pricingPackages = service.packages.map((pkg) => ({
+  id: pkg.id,
+  tag: pkg.label,
+  name: pkg.name,
+  desc: pkg.description,
+  priceIdr: pkg.priceIdr,
+  features: pkg.features,
+  recommended: pkg.recommended,
+}));
+
+const pricingAddons = service.addons.map((addon) => ({
+  id: addon.id,
+  name: addon.name,
+  desc: addon.description,
+  priceIdr: addon.priceIdr,
+  interval: addon.interval,
+}));
+
+const triageSteps = isId
+  ? [
+      {
+        phase: "Tahap 01",
+        symptom: "Audit & Reproduksi Masalah",
+        detail: service.bentoItems[0]?.description || "",
+        title: service.bentoItems[0]?.title || "",
+      },
+      {
+        phase: "Tahap 02",
+        symptom: "Optimasi Beban & Aset",
+        detail: service.bentoItems[1]?.description || "",
+        title: service.bentoItems[1]?.title || "",
+      },
+      {
+        phase: "Tahap 03",
+        symptom: "Penutupan Celah Keamanan",
+        detail: service.bentoItems[2]?.description || "",
+        title: service.bentoItems[2]?.title || "",
+      },
+      {
+        phase: "Tahap 04",
+        symptom: "Validasi & Serah Terima",
+        detail: service.bentoItems[3]?.description || "",
+        title: service.bentoItems[3]?.title || "",
+      },
+    ]
+  : [
+      {
+        phase: "Stage 01",
+        symptom: "Audit & Reproduction",
+        detail: service.bentoItems[0]?.description || "",
+        title: service.bentoItems[0]?.title || "",
+      },
+      {
+        phase: "Stage 02",
+        symptom: "Load & Asset Tuning",
+        detail: service.bentoItems[1]?.description || "",
+        title: service.bentoItems[1]?.title || "",
+      },
+      {
+        phase: "Stage 03",
+        symptom: "Security Hardening",
+        detail: service.bentoItems[2]?.description || "",
+        title: service.bentoItems[2]?.title || "",
+      },
+      {
+        phase: "Stage 04",
+        symptom: "Validation & Handover",
+        detail: service.bentoItems[3]?.description || "",
+        title: service.bentoItems[3]?.title || "",
+      },
+    ];
+
+const pageUrl = new URL(path("/klinik-digital"), siteConfig.domain).toString();
+const homeUrl = new URL(path("/"), siteConfig.domain).toString();
+
+const breadcrumbSchema = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    { "@type": "ListItem", position: 1, name: isId ? "Beranda" : "Home", item: homeUrl },
+    { "@type": "ListItem", position: 2, name: isId ? "Klinik Digital" : "Digital Clinic", item: pageUrl },
+  ],
+};
+
+const serviceSchema: Record<string, unknown> = {
+  "@context": "https://schema.org",
+  "@type": "Service",
+  serviceType: isId ? "Audit, Perbaikan Website & Production Hardening" : "Code Audit, Web Repair & Production Hardening",
+  name: isId ? "Crediblemark Klinik Digital" : "Crediblemark Digital Clinic",
+  description: service.seoDescription,
+  provider: {
+    "@type": "Organization",
+    name: siteConfig.name,
+    url: siteConfig.domain,
+  },
+  ...(isId
+    ? {
+        areaServed: "ID",
+        offers: {
+          "@type": "Offer",
+          price: "1500000",
+          priceCurrency: "IDR",
+          url: pageUrl,
+        },
+      }
+    : {}),
+};
+---
+
+<BaseLayout
+  lang={lang}
+  title={service.seoTitle}
+  description={service.seoDescription}
+  jsonLd={[breadcrumbSchema, serviceSchema]}
+>
+  <div class="flex flex-col min-h-screen bg-black selection:bg-brand-yellow selection:text-black">
+    <!-- Hero -->
+    <section class="pt-16 pb-12 md:pt-28 md:pb-16 px-6 border-b border-white/10">
+      <div class="container mx-auto max-w-6xl">
+        <div class="grid lg:grid-cols-12 gap-8 lg:gap-12 items-end">
+          <div class="lg:col-span-8 space-y-5">
+            <p class="text-xs font-semibold tracking-wider uppercase text-brand-yellow">
+              {service.badge}
+            </p>
+
+            <h1 class="text-4xl sm:text-5xl md:text-6xl font-black tracking-tight text-white leading-[1.08]">
+              {service.heroTitle}
+              <br />
+              <span class="text-brand-yellow">{service.heroHighlight}</span>
+              <span class="block text-2xl sm:text-3xl md:text-4xl font-bold text-zinc-300 mt-3">
+                {service.heroSuffix}
+              </span>
+            </h1>
+
+            <p class="text-zinc-300 text-base md:text-lg max-w-2xl leading-relaxed">
+              {service.heroDescription}
+            </p>
+          </div>
+
+          <div class="lg:col-span-4 flex flex-col gap-3">
+            <a
+              href="#pricing"
+              class="min-h-[48px] bg-brand-yellow hover:bg-yellow-400 text-black font-black px-7 rounded-xl transition-colors flex items-center justify-center text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+            >
+              {service.primaryCta}
+            </a>
+            <a
+              href={path("/contact")}
+              class="min-h-[48px] border border-zinc-500 hover:border-brand-yellow bg-zinc-950 text-white hover:text-brand-yellow font-bold px-7 rounded-xl transition-colors flex items-center justify-center text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-yellow"
+            >
+              {service.secondaryCta}
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Diagnostic Triage Table -->
+    <section class="py-14 md:py-20 bg-[#0a0a0a] border-b border-white/10">
+      <div class="container mx-auto px-6 max-w-6xl space-y-10">
+        <div class="max-w-2xl space-y-3">
+          <h2 class="text-3xl md:text-4xl font-extrabold text-white tracking-tight">
+            {service.bentoTitle}
+          </h2>
+          <p class="text-zinc-300 text-sm sm:text-base leading-relaxed">
+            {service.bentoSubtitle}
+          </p>
+        </div>
+
+        <div class="rounded-2xl border border-zinc-600 bg-zinc-950 overflow-hidden divide-y divide-white/10">
+          {triageSteps.map((step) => (
+            <div class="grid md:grid-cols-12 gap-3 md:gap-6 p-6 items-start">
+              <div class="md:col-span-3 space-y-1">
+                <span class="text-xs font-bold uppercase tracking-wider text-brand-yellow block">
+                  {step.phase}
+                </span>
+                <p class="text-xs text-zinc-400 font-medium">
+                  {step.symptom}
+                </p>
+              </div>
+              <div class="md:col-span-4">
+                <h3 class="text-base sm:text-lg font-bold text-white leading-snug">
+                  {step.title}
+                </h3>
+              </div>
+              <p class="md:col-span-5 text-sm text-zinc-300 leading-relaxed">
+                {step.detail}
+              </p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Pricing Calculator -->
+    <section id="pricing" class="py-14 md:py-20 bg-black">
+      <div class="container mx-auto px-6 max-w-6xl space-y-8 md:space-y-10">
+        <div class="max-w-2xl space-y-3">
+          <h2 class="text-3xl md:text-4xl font-extrabold text-white tracking-tight">
+            {service.pricingTitle}
+          </h2>
+          <p class="text-zinc-300 text-sm sm:text-base">
+            {service.pricingSubtitle}
+          </p>
+        </div>
+
+        <PricingCalculator
+          id="web-repair-pricing"
+          lang={lang}
+          priceMode={isId ? "idr" : "regional"}
+          packages={pricingPackages}
+          addons={pricingAddons}
+          defaultPackageId="refactor"
+          serviceLabel={isId ? "Layanan Klinik Digital (Audit & Perbaikan Web)" : "Digital Clinic (Audit & Code Rescue)"}
+          whatsappNumber={siteConfig.whatsappDigits}
+          step1Title={isId ? "1. Pilih Tipe Paket Perbaikan:" : "1. Choose Repair Tier:"}
+          step2Title={isId ? "2. Tambahkan Fitur Add-on Opsional:" : "2. Optional Add-ons:"}
+          showConsultButton={true}
+        />
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="py-14 md:py-20 bg-[#0a0a0a] border-t border-white/10">
+      <div class="container mx-auto px-6 max-w-5xl space-y-8 md:space-y-10">
+        <div class="text-center space-y-3">
+          <h2 class="text-3xl md:text-4xl font-extrabold text-white tracking-tight">
+            {service.faqTitle}
+          </h2>
+          <p class="text-zinc-300 text-sm sm:text-base max-w-md mx-auto">
+            {service.faqSubtitle}
+          </p>
+        </div>
+
+        <FaqAccordion items={service.faqs} />
+      </div>
+    </section>
+  </div>
+</BaseLayout>

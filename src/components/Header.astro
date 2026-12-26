@@ -1,0 +1,328 @@
+---
+import { getSiteConfig, getNavLinks, getMobileNavLinks, getWhatsAppUrl } from '../data/site';
+import { type Locale, LOCALES, LOCALE_LABELS, localizedPath, stripLocale } from '../data/i18n';
+
+interface Props {
+  lang?: Locale;
+}
+
+const { lang = 'en' } = Astro.props;
+const isEn = lang === 'en';
+const siteConfig = getSiteConfig(lang);
+const navLinks = getNavLinks(lang);
+const mobileNavLinks = getMobileNavLinks(lang);
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const withBase = (path: string) => {
+  if (/^https?:\/\//.test(path)) return path;
+  const clean = path.startsWith('/') ? path : `/${path}`;
+  return `${base}${clean}` || '/';
+};
+
+const waUrl = getWhatsAppUrl(undefined, lang);
+const ctaLabel = isEn ? 'Free Consultation' : 'Konsultasi Gratis';
+const navAria = isEn ? 'Main navigation' : 'Navigasi utama';
+const mobileNavAria = isEn ? 'Mobile navigation' : 'Navigasi mobile';
+const langSwitchAria = isEn ? 'Choose language' : 'Pilih bahasa';
+
+const normalizePath = (p: string) => p.replace(/\/+$/, '') || '/';
+const currentPath = normalizePath(Astro.url.pathname);
+const canonicalRoute = stripLocale(Astro.url.pathname, import.meta.env.BASE_URL);
+const homeHref = localizedPath('/', lang, import.meta.env.BASE_URL);
+const contactHref = localizedPath('/contact', lang, import.meta.env.BASE_URL);
+
+const isRouteActive = (href: string) => {
+  const target = normalizePath(localizedPath(href, lang, import.meta.env.BASE_URL));
+  if (target === normalizePath(homeHref)) return currentPath === target;
+  return currentPath === target || currentPath.startsWith(`${target}/`);
+};
+---
+
+<header class="no-print relative md:fixed top-0 left-0 right-0 z-50 border-b border-zinc-500 bg-[#050505]/95 backdrop-blur-md transition-colors duration-200">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3 sm:gap-4">
+    <div class="flex items-center gap-6 lg:gap-10 min-w-0">
+      <a
+        href={homeHref}
+        aria-label={siteConfig.name}
+        class="inline-flex items-center gap-2.5 min-h-[44px] min-w-[44px] group shrink-0 rounded-lg focus-visible:outline-2 focus-visible:outline-brand-yellow focus-visible:outline-offset-2"
+      >
+        <img
+          src={withBase(siteConfig.logo)}
+          alt={`${siteConfig.name} Logo`}
+          width="32"
+          height="32"
+          class="h-8 w-auto object-contain group-hover:scale-105 transition-transform"
+          loading="eager"
+          decoding="async"
+        />
+        <span class="font-black text-lg tracking-tight text-white hidden sm:block group-hover:text-brand-yellow transition-colors">
+          {siteConfig.name}
+        </span>
+      </a>
+
+      <nav aria-label={navAria} class="hidden md:flex items-center gap-6 lg:gap-8">
+        {navLinks.map((item) => {
+          if (item.children) {
+            const hasActiveChild = item.children.some((c) => isRouteActive(c.href));
+            return (
+              <div class="relative group" data-solutions-menu>
+                <button
+                  type="button"
+                  id="solutions-toggle"
+                  aria-expanded="false"
+                  aria-haspopup="true"
+                  aria-controls="solutions-dropdown"
+                  class:list={[
+                    'inline-flex items-center gap-1 min-h-[44px] px-1 text-sm font-semibold transition-colors duration-200 whitespace-nowrap bg-transparent border-0 rounded-lg focus-visible:outline-2 focus-visible:outline-brand-yellow focus-visible:outline-offset-2',
+                    hasActiveChild ? 'text-brand-yellow' : 'text-zinc-200 hover:text-brand-yellow',
+                  ]}
+                >
+                  {item.label}
+                  <svg
+                    class="w-3.5 h-3.5 transition-transform duration-200 group-hover:rotate-180"
+                    data-solutions-chevron
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="m6 9 6 6 6-6" />
+                  </svg>
+                </button>
+                <div
+                  id="solutions-dropdown"
+                  role="menu"
+                  aria-labelledby="solutions-toggle"
+                  class="absolute left-0 mt-1 w-60 rounded-xl bg-[#0a0a0a] border border-white/30 p-1.5 shadow-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-150 z-50 flex flex-col gap-0.5"
+                >
+                  {item.children.map((child) => {
+                    const active = isRouteActive(child.href);
+                    return (
+                      <a
+                        href={localizedPath(child.href, lang, import.meta.env.BASE_URL)}
+                        role="menuitem"
+                        aria-current={active ? 'page' : undefined}
+                        class:list={[
+                          'flex items-center min-h-[44px] px-4 py-2 text-sm font-semibold hover:bg-white/5 rounded-lg transition-colors focus-visible:outline-2 focus-visible:outline-brand-yellow focus-visible:outline-offset-[-2px]',
+                          active ? 'text-brand-yellow' : 'text-zinc-200 hover:text-white',
+                        ]}
+                      >
+                        {child.label}
+                      </a>
+                    );
+                  })}
+                </div>
+              </div>
+            );
+          }
+
+          const active = !item.external && item.href ? isRouteActive(item.href) : false;
+          return (
+            <a
+              href={item.external ? item.href : localizedPath(item.href || '/', lang, import.meta.env.BASE_URL)}
+              target={item.external ? '_blank' : undefined}
+              rel={item.external ? 'noopener noreferrer' : undefined}
+              aria-current={active ? 'page' : undefined}
+              class:list={[
+                'inline-flex items-center min-h-[44px] px-1 text-sm font-semibold transition-colors duration-200 whitespace-nowrap rounded-lg focus-visible:outline-2 focus-visible:outline-brand-yellow focus-visible:outline-offset-2',
+                active ? 'text-brand-yellow' : 'text-zinc-300 hover:text-white',
+              ]}
+            >
+              {item.label}
+            </a>
+          );
+        })}
+        <a
+          href={contactHref}
+          aria-current={isRouteActive('/contact') ? 'page' : undefined}
+          class:list={[
+            'inline-flex items-center min-h-[44px] px-1 text-sm font-semibold transition-colors duration-200 whitespace-nowrap rounded-lg focus-visible:outline-2 focus-visible:outline-brand-yellow focus-visible:outline-offset-2',
+            isRouteActive('/contact') ? 'text-brand-yellow' : 'text-zinc-300 hover:text-white',
+          ]}
+        >
+          {isEn ? 'Contact' : 'Kontak'}
+        </a>
+      </nav>
+    </div>
+
+    <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+      <!-- Language Switcher -->
+      <div
+        role="group"
+        aria-label={langSwitchAria}
+        class="inline-flex items-center rounded-lg border border-zinc-700 bg-zinc-950 p-0.5"
+      >
+        {LOCALES.map((loc) => {
+          const active = loc === lang;
+          const targetHref = localizedPath(canonicalRoute, loc, import.meta.env.BASE_URL);
+          return (
+            <a
+              href={targetHref}
+              hreflang={loc}
+              data-lang-switch={loc}
+              aria-current={active ? 'true' : undefined}
+              aria-label={loc === 'en' ? 'Switch to English' : 'Ganti ke Bahasa Indonesia'}
+              class:list={[
+                'inline-flex items-center justify-center min-h-[38px] min-w-[38px] px-2 rounded-md text-xs font-black tracking-wide transition-colors focus-visible:outline-2 focus-visible:outline-brand-yellow focus-visible:outline-offset-1',
+                active ? 'bg-brand-yellow text-black' : 'text-zinc-300 hover:text-white',
+              ]}
+            >
+              {LOCALE_LABELS[loc]}
+            </a>
+          );
+        })}
+      </div>
+
+      <a
+        href={waUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={ctaLabel}
+        class="inline-flex items-center justify-center min-h-[44px] min-w-[44px] text-xs sm:text-sm bg-brand-yellow hover:bg-white text-black font-black rounded-lg px-3.5 sm:px-5 whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-white focus-visible:outline-offset-2"
+      >
+        <svg
+          class="w-4 h-4 sm:hidden"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+        </svg>
+        <span class="hidden sm:inline">{ctaLabel}</span>
+      </a>
+    </div>
+  </div>
+</header>
+
+<!-- Mobile Sub-Header Navigation (Sticky, Solid Matte Ground) -->
+<nav
+  aria-label={mobileNavAria}
+  class="sticky top-0 z-40 md:hidden border-b border-zinc-700 bg-[#0a0a0a] overflow-x-auto no-scrollbar"
+>
+  <div class="flex items-center gap-5 px-4 min-h-[44px] w-max min-w-full">
+    {mobileNavLinks.map((link) => {
+      const isExternal = /^https?:\/\//.test(link.href);
+      const active = !isExternal && isRouteActive(link.href);
+      return (
+        <a
+          href={isExternal ? link.href : localizedPath(link.href, lang, import.meta.env.BASE_URL)}
+          target={isExternal ? '_blank' : undefined}
+          rel={isExternal ? 'noopener noreferrer' : undefined}
+          aria-current={active ? 'page' : undefined}
+          class:list={[
+            'inline-flex items-center min-h-[44px] px-1 text-xs font-bold transition-colors whitespace-nowrap rounded-lg focus-visible:outline-2 focus-visible:outline-brand-yellow focus-visible:outline-offset-[-2px]',
+            active ? 'text-brand-yellow' : 'text-zinc-300 hover:text-white',
+          ]}
+        >
+          {link.label}
+        </a>
+      );
+    })}
+    <a
+      href={contactHref}
+      aria-current={isRouteActive('/contact') ? 'page' : undefined}
+      class:list={[
+        'inline-flex items-center min-h-[44px] px-1 text-xs font-bold transition-colors whitespace-nowrap rounded-lg focus-visible:outline-2 focus-visible:outline-brand-yellow focus-visible:outline-offset-[-2px]',
+        isRouteActive('/contact') ? 'text-brand-yellow' : 'text-zinc-300 hover:text-white',
+      ]}
+    >
+      {isEn ? 'Contact' : 'Kontak'}
+    </a>
+  </div>
+</nav>
+
+<script>
+  document.querySelectorAll<HTMLAnchorElement>('[data-lang-switch]').forEach((link) => {
+    link.addEventListener('click', () => {
+      const targetLang = link.dataset.langSwitch;
+      if (targetLang === 'en' || targetLang === 'id') {
+        try {
+          localStorage.setItem('cm_lang', targetLang);
+        } catch {}
+      }
+    });
+  });
+
+  const toggle = document.getElementById('solutions-toggle') as HTMLButtonElement | null;
+  const dropdown = document.getElementById('solutions-dropdown') as HTMLDivElement | null;
+  const chevron = document.querySelector('[data-solutions-chevron]');
+  const wrapper = document.querySelector('[data-solutions-menu]') as HTMLDivElement | null;
+
+  if (toggle && dropdown && wrapper) {
+    const items = Array.from(dropdown.querySelectorAll<HTMLAnchorElement>('a[href]'));
+
+    const isOpen = () => toggle.getAttribute('aria-expanded') === 'true';
+
+    const setOpen = (open: boolean) => {
+      toggle.setAttribute('aria-expanded', String(open));
+      dropdown.classList.toggle('opacity-100', open);
+      dropdown.classList.toggle('visible', open);
+      dropdown.classList.toggle('opacity-0', !open);
+      dropdown.classList.toggle('invisible', !open);
+      chevron?.classList.toggle('rotate-180', open);
+    };
+
+    toggle.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setOpen(!isOpen());
+    });
+
+    toggle.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        setOpen(true);
+        items[0]?.focus();
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        setOpen(true);
+        items[items.length - 1]?.focus();
+      } else if (e.key === 'Escape' && isOpen()) {
+        e.preventDefault();
+        setOpen(false);
+        toggle.focus();
+      }
+    });
+
+    dropdown.addEventListener('keydown', (e) => {
+      const idx = items.indexOf(document.activeElement as HTMLAnchorElement);
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        items[(idx + 1) % items.length]?.focus();
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        items[(idx - 1 + items.length) % items.length]?.focus();
+      } else if (e.key === 'Escape') {
+        e.preventDefault();
+        setOpen(false);
+        toggle.focus();
+      }
+    });
+
+    wrapper.addEventListener('focusout', (e) => {
+      const next = (e as FocusEvent).relatedTarget as Node | null;
+      if (!next || !wrapper.contains(next)) {
+        setOpen(false);
+      }
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!wrapper.contains(e.target as Node)) {
+        setOpen(false);
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && isOpen()) {
+        setOpen(false);
+        toggle.focus();
+      }
+    });
+  }
+</script>

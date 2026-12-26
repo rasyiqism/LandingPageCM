@@ -1,0 +1,407 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { type Locale, localizedPath } from "../data/i18n";
+import { getSiteConfig } from "../data/site";
+import { getPortfolioCopy, getGitHubRepoGroups } from "../data/portfolio";
+import {
+  CLIENT_LOGOS,
+  CLIENT_CATEGORY_ORDER,
+  CLIENT_CATEGORY_LABELS,
+  CLIENT_CATEGORY_TOTALS,
+} from "../data/clients";
+
+interface Props {
+  lang?: Locale;
+}
+
+const { lang = "en" } = Astro.props;
+const isId = lang === "id";
+const siteConfig = getSiteConfig(lang);
+const copy = getPortfolioCopy(lang);
+const path = (p: string) => localizedPath(p, lang, import.meta.env.BASE_URL);
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+const withBase = (p: string) => {
+  if (/^https?:\/\//.test(p)) return p;
+  const clean = p.startsWith("/") ? p : `/${p}`;
+  return `${base}${clean}` || "/";
+};
+
+const MAX_ROW_LOGOS = 4;
+const groupedClients = CLIENT_CATEGORY_ORDER.map((cat) => {
+  const items = CLIENT_LOGOS.filter((c) => c.category === cat);
+  const visible = items.slice(0, MAX_ROW_LOGOS);
+  const total = Math.max(items.length, CLIENT_CATEGORY_TOTALS[cat] ?? items.length);
+  const remaining = Math.max(0, total - visible.length);
+  return {
+    key: cat,
+    label: CLIENT_CATEGORY_LABELS[cat][lang],
+    items,
+    visible,
+    total,
+    remaining,
+  };
+}).filter((g) => g.items.length > 0);
+
+const repoGroups = await getGitHubRepoGroups();
+const totalRepos = repoGroups.reduce((sum, g) => sum + g.repos.length, 0);
+const totalClients = Object.values(CLIENT_CATEGORY_TOTALS).reduce((sum, n) => sum + n, 0);
+const VISIBLE_TREE_ROWS = 10;
+
+const pageUrl = new URL(path("/portfolio"), siteConfig.domain).toString();
+const homeUrl = new URL(path("/"), siteConfig.domain).toString();
+
+const breadcrumbSchema = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    { "@type": "ListItem", position: 1, name: copy.breadcrumbHome, item: homeUrl },
+    { "@type": "ListItem", position: 2, name: "Portfolio", item: pageUrl },
+  ],
+};
+
+const itemListSchema = {
+  "@context": "https://schema.org",
+  "@type": "ItemList",
+  name: copy.title,
+  description: copy.description,
+  itemListElement: repoGroups.map((group, index) => ({
+    "@type": "ListItem",
+    position: index + 1,
+    url: group.url,
+    name: group.handle,
+  })),
+};
+---
+
+<BaseLayout
+  lang={lang}
+  title={copy.seoTitle}
+  description={copy.seoDescription}
+  jsonLd={[breadcrumbSchema, itemListSchema]}
+>
+  <div class="min-h-screen bg-black relative overflow-hidden selection:bg-brand-yellow/30">
+    <!-- Subtle Ambient Backdrop -->
+    <div class="fixed inset-0 pointer-events-none z-0">
+      <div class="absolute top-[-10%] left-[-10%] w-[60%] h-[60%] bg-brand-yellow/5 rounded-full blur-[150px]" />
+      <div class="absolute bottom-[-10%] right-[-10%] w-[60%] h-[60%] bg-slate-300/5 rounded-full blur-[150px]" />
+    </div>
+
+    <div class="max-w-7xl mx-auto px-6 py-14 md:py-20 relative z-10">
+      <!-- Header -->
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-8 pb-8 mb-10 border-b border-zinc-800">
+        <div class="space-y-2.5 max-w-2xl">
+          <p class="font-mono text-xs font-bold uppercase tracking-wider text-brand-yellow">
+            {siteConfig.name} · {copy.showcase}
+          </p>
+          <h1 class="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-white leading-[1.08]">
+            {copy.title}
+          </h1>
+          <p class="text-zinc-300 text-sm md:text-base leading-relaxed">
+            {copy.description}
+          </p>
+        </div>
+
+        <dl class="flex items-stretch divide-x divide-zinc-800 border-l lg:border-l border-zinc-800 shrink-0 self-start lg:self-end">
+          <div class="pl-5 pr-6 py-1">
+            <dt class="text-[11px] font-mono uppercase tracking-wider text-zinc-400">
+              {isId ? "Repositori" : "Repositories"}
+            </dt>
+            <dd class="text-2xl md:text-3xl font-black text-white tabular-nums leading-tight mt-0.5">
+              {totalRepos}
+            </dd>
+          </div>
+          <div class="px-6 py-1">
+            <dt class="text-[11px] font-mono uppercase tracking-wider text-zinc-400">
+              {isId ? "Klien" : "Clients"}
+            </dt>
+            <dd class="text-2xl md:text-3xl font-black text-brand-yellow tabular-nums leading-tight mt-0.5">
+              {totalClients}
+            </dd>
+          </div>
+          <div class="pl-6 py-1">
+            <dt class="text-[11px] font-mono uppercase tracking-wider text-zinc-400">
+              {isId ? "Aktif Sejak" : "Since"}
+            </dt>
+            <dd class="text-2xl md:text-3xl font-black text-white tabular-nums leading-tight mt-0.5">
+              2015
+            </dd>
+          </div>
+        </dl>
+      </div>
+
+      <!-- Option B: 3-Column Grouped GitHub Tree Explorer -->
+      <section aria-label={copy.treeAria} class="mb-10">
+        <div
+          class:list={[
+            "grid grid-cols-1 gap-6 items-start",
+            repoGroups.length >= 3 ? "md:grid-cols-2 lg:grid-cols-3" : "md:grid-cols-2",
+          ]}
+        >
+          {repoGroups.map((group) => {
+            const visibleRepos = group.repos.slice(0, VISIBLE_TREE_ROWS);
+            const extraRepos = group.repos.slice(VISIBLE_TREE_ROWS);
+            return (
+              <div
+                class:list={[
+                  "border-t-2 pt-4 font-mono min-w-0",
+                  group.primary ? "border-brand-yellow" : "border-zinc-600",
+                ]}
+              >
+                <!-- Account / Org Root Header -->
+                <div class="flex items-start justify-between gap-3 pb-3 mb-2 border-b border-zinc-800">
+                  <div class="min-w-0">
+                    <a
+                      href={group.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`${copy.profileLinkLabel}: ${group.handle}`}
+                      class="inline-flex items-center gap-1.5 text-sm sm:text-base font-black text-white hover:text-brand-yellow transition-colors break-all"
+                    >
+                      <span>{group.handle}/</span>
+                      <span class="text-xs text-zinc-400" aria-hidden="true">↗</span>
+                    </a>
+                    <p class="text-[11px] font-sans text-zinc-400 mt-0.5">
+                      {group.label[lang]}
+                      {group.repos.length > 0 && (
+                        <>
+                          {" · "}
+                          <span class="text-zinc-300">{group.publicCount} {copy.publicBadge.toLowerCase()}</span>
+                          {group.privateCount > 0 && (
+                            <>
+                              {" · "}
+                              <span class="text-zinc-400">{group.privateCount} {copy.privateBadge.toLowerCase()}</span>
+                            </>
+                          )}
+                        </>
+                      )}
+                    </p>
+                  </div>
+                </div>
+
+                <!-- Tree Branch List -->
+                {group.repos.length === 0 ? (
+                  <p class="py-3 pl-3 border-l border-zinc-800 text-xs font-sans text-zinc-400">
+                    {copy.emptyColumn}
+                  </p>
+                ) : (
+                  <div class="pl-3 border-l border-zinc-800 space-y-1.5">
+                    <ul class="space-y-1">
+                      {visibleRepos.map((repo, rIdx) => {
+                        const isLast = rIdx === visibleRepos.length - 1 && extraRepos.length === 0;
+                        const branchChar = isLast ? "└─" : "├─";
+                        return (
+                          <li class="flex items-center justify-between gap-2 py-1 text-xs min-w-0">
+                            <div class="flex items-baseline gap-1.5 min-w-0">
+                              <span class="text-zinc-600 shrink-0 select-none" aria-hidden="true">{branchChar}</span>
+                              {repo.url ? (
+                                <a
+                                  href={repo.url}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  title={`${repo.name} (${repo.language}${repo.year ? `, ${repo.year}` : ""})`}
+                                  class="text-zinc-100 hover:text-brand-yellow font-semibold truncate transition-colors"
+                                >
+                                  {repo.name}
+                                </a>
+                              ) : (
+                                <span
+                                  title={`${repo.name} (${repo.language}${repo.year ? `, ${repo.year}` : ""})`}
+                                  class="text-zinc-300 font-medium truncate"
+                                >
+                                  {repo.name}
+                                </span>
+                              )}
+                            </div>
+
+                            <div class="flex items-center gap-2 shrink-0">
+                              <span class="text-[10px] text-zinc-400 hidden sm:inline">{repo.language}</span>
+                              {repo.isPrivate ? (
+                                <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-zinc-900 border border-zinc-700 text-[10px] text-zinc-300">
+                                  <svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+                                    <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                                  </svg>
+                                  {copy.privateBadge}
+                                </span>
+                              ) : (
+                                <a
+                                  href={repo.url}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  aria-label={`${repo.name} (${copy.publicBadge})`}
+                                  class="text-[10px] font-bold text-brand-yellow hover:text-white transition-colors"
+                                >
+                                  ↗
+                                </a>
+                              )}
+                            </div>
+                          </li>
+                        );
+                      })}
+                    </ul>
+
+                    {extraRepos.length > 0 && (
+                      <details class="pt-1 group/more">
+                        <summary class="cursor-pointer list-none inline-flex items-center gap-1.5 py-1.5 text-[11px] font-bold text-zinc-400 hover:text-brand-yellow transition-colors select-none">
+                          <span class="text-zinc-600" aria-hidden="true">└─</span>
+                          <span>{copy.showMorePrefix} {extraRepos.length} {copy.showMoreSuffix}</span>
+                        </summary>
+                        <ul class="space-y-1 pt-1">
+                          {extraRepos.map((repo, rIdx) => {
+                            const branchChar = rIdx === extraRepos.length - 1 ? "└─" : "├─";
+                            return (
+                              <li class="flex items-center justify-between gap-2 py-1 text-xs min-w-0">
+                                <div class="flex items-baseline gap-1.5 min-w-0">
+                                  <span class="text-zinc-600 shrink-0 select-none" aria-hidden="true">{branchChar}</span>
+                                  {repo.url ? (
+                                    <a
+                                      href={repo.url}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      title={`${repo.name} (${repo.language}${repo.year ? `, ${repo.year}` : ""})`}
+                                      class="text-zinc-100 hover:text-brand-yellow font-semibold truncate transition-colors"
+                                    >
+                                      {repo.name}
+                                    </a>
+                                  ) : (
+                                    <span
+                                      title={`${repo.name} (${repo.language}${repo.year ? `, ${repo.year}` : ""})`}
+                                      class="text-zinc-300 font-medium truncate"
+                                    >
+                                      {repo.name}
+                                    </span>
+                                  )}
+                                </div>
+                                <div class="flex items-center gap-2 shrink-0">
+                                  <span class="text-[10px] text-zinc-400 hidden sm:inline">{repo.language}</span>
+                                  {repo.isPrivate ? (
+                                    <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-zinc-900 border border-zinc-700 text-[10px] text-zinc-300">
+                                      <svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+                                        <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                                      </svg>
+                                      {copy.privateBadge}
+                                    </span>
+                                  ) : (
+                                    <a
+                                      href={repo.url}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      aria-label={`${repo.name} (${copy.publicBadge})`}
+                                      class="text-[10px] font-bold text-brand-yellow hover:text-white transition-colors"
+                                    >
+                                      ↗
+                                    </a>
+                                  )}
+                                </div>
+                              </li>
+                            );
+                          })}
+                        </ul>
+                      </details>
+                    )}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+
+        <p class="text-xs text-zinc-400 mt-5">
+          * {copy.repoLegend}
+        </p>
+      </section>
+
+      <!-- Selected Clients & Partnerships (Compact Single-Row Logo Wall) -->
+      <section aria-labelledby="client-directory-heading" class="pt-8 pb-10 md:pt-10 md:pb-14 border-t border-white/10">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-3 mb-6">
+          <div class="space-y-1.5 max-w-xl">
+            <p class="font-mono text-xs font-bold uppercase tracking-wider text-brand-yellow">
+              {isId ? "Arsip Pilihan · Sejak 2015" : "Curated Archive · Since 2015"}
+            </p>
+            <h2 id="client-directory-heading" class="text-2xl md:text-3xl font-black text-white tracking-tight leading-tight">
+              {isId ? "Klien & Kemitraan Pilihan" : "Selected Clients & Partnerships"}
+            </h2>
+          </div>
+          <p class="text-xs text-zinc-400 max-w-xs leading-relaxed">
+            {isId
+              ? "Sebagian arsip yang ditampilkan. Arahkan kursor ke logo untuk nama brand."
+              : "A curated preview. Hover any mark for the brand name."}
+          </p>
+        </div>
+
+        <div class="divide-y divide-white/10 border-y border-white/10">
+          {groupedClients.map((group, gIdx) => (
+            <div class="py-4 grid grid-cols-1 lg:grid-cols-12 gap-3 lg:gap-6 items-center">
+              <div class="lg:col-span-4 flex items-baseline gap-2.5">
+                <span class="font-mono text-xs font-bold text-brand-yellow tabular-nums">
+                  {String.fromCharCode(65 + gIdx)}
+                </span>
+                <h3 class="text-sm md:text-base font-bold text-white tracking-tight leading-snug">
+                  {group.label}
+                </h3>
+              </div>
+
+              <ul class="lg:col-span-8 flex flex-nowrap overflow-x-auto no-scrollbar sm:grid sm:grid-cols-5 sm:overflow-visible">
+                {group.visible.map((client) => (
+                  <li
+                    title={client.name}
+                    class:list={[
+                      "group relative shrink-0 w-[96px] sm:w-auto h-[42px] flex items-center justify-center px-2.5 py-1.5 overflow-hidden ring-1 ring-inset",
+                      client.tileBg ? "ring-white/10" : "ring-zinc-200",
+                    ]}
+                    style={`background-color: ${client.tileBg ?? "#FFFFFF"};`}
+                  >
+                    <img
+                      src={withBase(client.logo)}
+                      alt={`Logo ${client.name}`}
+                      width={client.width}
+                      height={client.height}
+                      loading="lazy"
+                      decoding="async"
+                      class="max-h-full max-w-full w-auto h-auto object-contain select-none transition-transform duration-300 group-hover:scale-95 group-hover:-translate-y-1.5"
+                    />
+                    <span
+                      aria-hidden="true"
+                      class="pointer-events-none absolute inset-x-0 bottom-0 px-1.5 py-0.5 text-[10px] font-bold tracking-tight text-white bg-black/85 text-center truncate translate-y-full opacity-0 transition-all duration-200 group-hover:translate-y-0 group-hover:opacity-100"
+                    >
+                      {client.name}
+                    </span>
+                  </li>
+                ))}
+
+                {group.remaining > 0 && (
+                  <li
+                    title={isId ? `${group.remaining} klien lainnya` : `${group.remaining} more clients`}
+                    class="shrink-0 w-[60px] sm:w-auto h-[42px] flex items-center justify-center font-mono text-xs font-black tracking-wide text-brand-yellow bg-zinc-950 ring-1 ring-inset ring-zinc-800 select-none"
+                  >
+                    +{group.remaining}
+                  </li>
+                )}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <!-- Bottom CTA -->
+      <div class="flex flex-col md:flex-row items-center justify-between gap-6 py-8 border-t border-white/10 mt-4">
+        <h2 class="text-2xl md:text-3xl font-black text-white tracking-tight text-center md:text-left">
+          {copy.readyToScale}
+        </h2>
+        <a
+          href={path("/contact")}
+          class="inline-flex items-center justify-center min-h-[46px] gap-2 bg-brand-yellow hover:bg-white text-black font-black rounded-lg px-6 text-sm whitespace-nowrap transition-colors"
+        >
+          {copy.consultNow}
+        </a>
+      </div>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  details summary::-webkit-details-marker {
+    display: none;
+  }
+</style>

@@ -1,0 +1,224 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Guarantee from "../components/landing/Guarantee.astro";
+import { type Locale, localizedPath } from "../data/i18n";
+import { getSiteConfig, getWhatsAppUrl } from "../data/site";
+import { getLandingContent } from "../data/landing";
+import { formatIDR } from "../data/services";
+
+interface Props {
+  lang?: Locale;
+}
+
+const { lang = "en" } = Astro.props;
+const isId = lang === "id";
+const siteConfig = getSiteConfig(lang);
+const landing = getLandingContent(lang);
+const path = (p: string) => localizedPath(p, lang, import.meta.env.BASE_URL);
+
+const startPrice = 10000000;
+const seoTitle = isId
+  ? "E-Commerce & Toko Online Milik Sendiri | Crediblemark"
+  : "Owned E-Commerce & Online Stores | Crediblemark";
+const seoDescription = isId
+  ? "Bangun toko online milik sendiri tanpa potongan komisi marketplace. Lengkap dengan katalog produk, keranjang, checkout, ongkir otomatis, payment gateway, dan panel pesanan."
+  : "Build your own online store without marketplace commissions. Complete with product catalog, cart, checkout, shipping rules, payment gateway, and order dashboard.";
+
+const pageUrl = new URL(path("/toko-online"), siteConfig.domain).toString();
+const homeUrl = new URL(path("/"), siteConfig.domain).toString();
+
+const breadcrumbSchema = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    { "@type": "ListItem", position: 1, name: isId ? "Beranda" : "Home", item: homeUrl },
+    { "@type": "ListItem", position: 2, name: "E-Commerce", item: pageUrl },
+  ],
+};
+
+const serviceSchema: Record<string, unknown> = {
+  "@context": "https://schema.org",
+  "@type": "Service",
+  serviceType: isId ? "Jasa Pembuatan Toko Online & E-Commerce" : "Custom E-Commerce Store Development",
+  name: isId ? "Crediblemark E-Commerce" : "Crediblemark Owned E-Commerce",
+  description: seoDescription,
+  provider: {
+    "@type": "Organization",
+    name: siteConfig.name,
+    url: siteConfig.domain,
+  },
+  ...(isId
+    ? {
+        areaServed: "ID",
+        offers: {
+          "@type": "Offer",
+          price: String(startPrice),
+          priceCurrency: "IDR",
+          url: pageUrl,
+        },
+      }
+    : {}),
+};
+
+const capabilities = isId
+  ? [
+      {
+        num: "01",
+        title: "Katalog & Varian Produk",
+        desc: "Pengelolaan kategori, foto, harga, varian ukuran/warna, diskon, dan status stok dalam satu dashboard admin yang rapi.",
+      },
+      {
+        num: "02",
+        title: "Keranjang, Ongkir & Checkout",
+        desc: "Alur belanja singkat dari pilih produk sampai bayar, terhubung ke perhitungan ongkos kirim otomatis kurir Indonesia.",
+      },
+      {
+        num: "03",
+        title: "Payment Gateway & Konfirmasi",
+        desc: "Mendukung transfer bank, QRIS, e-wallet, dan virtual account melalui penyedia payment gateway pilihan Anda.",
+      },
+      {
+        num: "04",
+        title: "Data Pelanggan 100% Milik Anda",
+        desc: "Tidak ada potongan komisi per transaksi dari marketplace. Riwayat pesanan dan kontak pembeli tersimpan di sistem brand Anda sendiri.",
+      },
+    ]
+  : [
+      {
+        num: "01",
+        title: "Catalog & Product Variants",
+        desc: "Manage categories, photos, pricing, size/color variants, discounts, and stock status in one clean admin dashboard.",
+      },
+      {
+        num: "02",
+        title: "Cart, Shipping & Checkout",
+        desc: "Short mobile-first checkout flow connected to automated shipping rates for the carriers you use.",
+      },
+      {
+        num: "03",
+        title: "Payment Gateway Integration",
+        desc: "Accept cards, bank transfers, wallets, or local payment methods through your chosen payment provider.",
+      },
+      {
+        num: "04",
+        title: "Customer Data Stays Yours",
+        desc: "Zero per-order marketplace commissions. Order history and buyer contacts live inside your own system.",
+      },
+    ];
+
+const waStoreUrl = getWhatsAppUrl(
+  isId
+    ? "Halo Crediblemark, saya tertarik membuat toko online (E-Commerce) milik sendiri. Boleh diskusi kebutuhan produk dan estimasinya?"
+    : "Hi Crediblemark, I am interested in building an owned e-commerce store. Can we discuss scope and a quote adjusted to my region?",
+  lang
+);
+---
+
+<BaseLayout
+  lang={lang}
+  title={seoTitle}
+  description={seoDescription}
+  jsonLd={[breadcrumbSchema, serviceSchema]}
+>
+  <!-- Hero -->
+  <section class="py-14 md:py-24 bg-black border-b border-zinc-800">
+    <div class="container mx-auto px-6 max-w-6xl">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+        <div class="lg:col-span-7 space-y-6">
+          <p class="font-mono text-xs font-bold uppercase tracking-wider text-brand-yellow">
+            {isId ? "E-Commerce · Toko Online" : "E-Commerce · Owned Store"}
+          </p>
+          <h1 class="text-4xl sm:text-5xl md:text-6xl font-black tracking-tight leading-[1.06] text-white">
+            {isId ? (
+              <>Jualan Langsung Tanpa <span class="text-brand-yellow">Potongan Komisi</span> Marketplace.</>
+            ) : (
+              <>Sell Direct Without <span class="text-brand-yellow">Marketplace Fees</span> Cutting Your Margin.</>
+            )}
+          </h1>
+          <p class="text-base md:text-lg text-zinc-300 leading-relaxed max-w-xl">
+            {seoDescription}
+          </p>
+          <div class="flex flex-col sm:flex-row gap-3 pt-2">
+            <a
+              href={waStoreUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center justify-center min-h-[48px] px-7 rounded-lg bg-brand-yellow hover:bg-white text-black font-black text-sm md:text-base whitespace-nowrap transition-colors"
+            >
+              {isId ? "Diskusi Toko Online via WhatsApp" : "Discuss Your Store on WhatsApp"}
+            </a>
+            <a
+              href={path("/website-bisnis")}
+              class="inline-flex items-center justify-center min-h-[48px] px-7 rounded-lg bg-zinc-950 border border-zinc-500 hover:border-brand-yellow text-white hover:text-brand-yellow font-bold text-sm md:text-base whitespace-nowrap transition-colors"
+            >
+              {isId ? "Hanya Butuh Company Profile?" : "Only Need a Marketing Site?"}
+            </a>
+          </div>
+        </div>
+
+        <!-- Starting Price Panel -->
+        <div class="lg:col-span-5 rounded-2xl bg-zinc-200 text-black p-7 md:p-9 space-y-5">
+          <p class="font-mono text-xs font-black uppercase tracking-wider text-black/75">
+            {isId ? "Estimasi Investasi Awal" : "Pricing & Scope"}
+          </p>
+          <div>
+            <p class="text-3xl sm:text-4xl font-black tracking-tight leading-none">
+              {isId ? `Mulai ${formatIDR(startPrice)}` : "Local Pricing"}
+            </p>
+            <p class="text-sm font-medium text-zinc-800 mt-2 leading-relaxed">
+              {isId
+                ? "Biaya akhir menyesuaikan jumlah produk, integrasi kurir/payment gateway, dan kebutuhan fitur khusus seperti grosir atau reseller."
+                : "Quotes adjust to your region, catalog size, shipping/payment integrations, and custom features like wholesale or reseller tiers."}
+            </p>
+          </div>
+          <ul class="space-y-2 pt-4 border-t border-black/15 text-sm font-semibold text-black">
+            <li>{isId ? "Hak milik penuh kode & data pelanggan" : "Full ownership of code & customer data"}</li>
+            <li>{isId ? "Pelatihan penggunaan dashboard admin" : "Admin dashboard walkthrough at handover"}</li>
+            <li>{isId ? "Garansi perbaikan bug 90 hari" : "90-day post-launch bug warranty"}</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Capabilities Ruled List -->
+  <section class="py-14 md:py-24 bg-zinc-950 border-b border-zinc-800">
+    <div class="container mx-auto px-6 max-w-6xl">
+      <div class="max-w-2xl mb-10">
+        <h2 class="text-3xl md:text-4xl font-black text-white tracking-tight mb-3">
+          {isId ? "Yang Anda Dapatkan di Toko Online Sendiri" : "What Ships With Your Store"}
+        </h2>
+        <p class="text-zinc-300 text-sm md:text-base">
+          {isId
+            ? "Setiap toko dirancang untuk alur belanja yang ringkas di HP, karena mayoritas pembeli di Indonesia bertransaksi lewat smartphone."
+            : "Every storefront is tuned for fast mobile browsing and short checkout paths so shoppers finish orders without friction."}
+        </p>
+      </div>
+
+      <div class="divide-y divide-zinc-800 border-t border-b border-zinc-800">
+        {capabilities.map((cap) => (
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-3 py-6 items-baseline">
+            <span class="md:col-span-1 font-mono text-sm font-black text-brand-yellow">{cap.num}</span>
+            <h3 class="md:col-span-4 text-lg font-bold text-white">{cap.title}</h3>
+            <p class="md:col-span-7 text-sm md:text-base text-zinc-300 leading-relaxed">{cap.desc}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <Guarantee
+    badge={landing.guarantee.badge}
+    title={landing.guarantee.title}
+    desc={landing.guarantee.desc}
+    note={landing.guarantee.note}
+    ctaLabel={landing.guarantee.cta}
+    guaranteeHref={path("/guarantee")}
+    row1Label={landing.guarantee.row1Label}
+    row1Value={landing.guarantee.row1Value}
+    row2Label={landing.guarantee.row2Label}
+    row2Value={landing.guarantee.row2Value}
+    row3Label={landing.guarantee.row3Label}
+    row3Value={landing.guarantee.row3Value}
+  />
+</BaseLayout>
