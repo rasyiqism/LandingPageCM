@@ -1,43 +1,35 @@
 # Crediblemark Deployment Guide
 
-Crediblemark is a lean Next.js (standalone) site without a database. It can be deployed to Vercel, Docker, or any Node/Bun runtime.
+Crediblemark is a static **Astro 7** bilingual site (EN at `/`, ID at `/id`) built with Bun and deployed to **GitHub Pages** via GitHub Actions.
 
-## Environment Variables
+## GitHub Pages Setup
 
-```env
-# App
-NEXT_PUBLIC_APP_URL="https://your-domain.com"
+1. Open **Settings → Pages → Build and deployment → Source** and select **GitHub Actions**.
+2. Push to `master` to trigger `.github/workflows/deploy.yml`.
+3. `actions/configure-pages@v5` automatically supplies `SITE_URL` and `BASE_PATH`:
+   - Project URL (`https://rasyiqism.github.io/LandingPageCM/`): uses `BASE_PATH=/LandingPageCM`.
+   - Custom domain (`https://crediblemark.com/`): uses `BASE_PATH=/`.
 
-# Email (Resend) — required for contact form, leads & newsletters
-RESEND_API_KEY="re_your_api_key"
-ADMIN_EMAIL="support@crediblemark.com"
+## Optional Environment Variables & Secrets
 
-# Optional
-NEXT_PUBLIC_AGENCY_NAME="Crediblemark"
-NEXT_PUBLIC_AGENCY_LOGO="/logo.webp"
-CONTACT_PHONE="+6285183131249"
-GITHUB_PAT=""
-CLOUDFLARE_ACCOUNT_ID=""
-CLOUDFLARE_API_TOKEN=""
-```
+| Name | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `SITE_URL` | Variable | Auto (`origin`) / `https://crediblemark.com` | Override public site origin |
+| `BASE_PATH` | Variable | Auto (`base_path`) / `/` | Override base path (e.g. `/LandingPageCM`) |
+| `GH_PORTFOLIO_TOKEN` | Secret | — | Fine-grained PAT (`Metadata: Read-only`) to include private repo metadata and avoid API rate limits |
+| `GH_HIDDEN_REPOS` | Variable | — | Comma-separated repository names to hide from `/portfolio` |
 
-## Docker (VPS / Dokploy)
-
-The repository ships a `Dockerfile` using Next.js `output: standalone` (no database, no docker-compose needed).
+## Local Verification
 
 ```bash
-docker build -t crediblemark .
-docker run -d --name crediblemark \
-  -p 3000:3000 \
-  --env-file .env.local \
-  crediblemark
+bun install
+bun run check
+bun run build
+bun run preview
 ```
 
-The container serves the app at port 3000. Point your reverse proxy (Nginx/Caddy/Dokploy) to it.
+To test a subpath build locally:
 
-## Verify
-
-Access your configured domain. The application should be running with:
-- Landing page at `/`
-- Portfolio at `/portfolio` (fetched from GitHub API, cached 30 days)
-- Contact/lead/testimonial emails delivered via Resend
+```bash
+SITE_URL=https://rasyiqism.github.io BASE_PATH=/LandingPageCM bun run build
+```

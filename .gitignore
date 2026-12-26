@@ -11,12 +11,6 @@
 # testing
 /coverage
 
-# next.js
-/.next/
-/out/
-/build
-/dist
-
 # misc
 .DS_Store
 Thumbs.db
@@ -43,15 +37,14 @@ Thumbs.db
 .agent/
 .Jules/
 
+# build output
+/dist
+
 # astro
 /.astro/
 
-# vercel
-.vercel
-
 # typescript
 *.tsbuildinfo
-next-env.d.ts
 
 # debug & temporary
 lint_output.txt

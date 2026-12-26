@@ -29,10 +29,14 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile || bun install
 
+      - name: Setup Pages
+        id: pages
+        uses: actions/configure-pages@v5
+
       - name: Build static site with Astro
         env:
-          SITE_URL: ${{ vars.SITE_URL || 'https://crediblemark.com' }}
-          BASE_PATH: ${{ vars.BASE_PATH || '/' }}
+          SITE_URL: ${{ vars.SITE_URL || steps.pages.outputs.origin || 'https://crediblemark.com' }}
+          BASE_PATH: ${{ vars.BASE_PATH || steps.pages.outputs.base_path || '/' }}
           GH_PORTFOLIO_TOKEN: ${{ secrets.GH_PORTFOLIO_TOKEN }}
           GH_HIDDEN_REPOS: ${{ vars.GH_HIDDEN_REPOS }}
         run: bun run build

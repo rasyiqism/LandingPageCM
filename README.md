@@ -1,88 +1,61 @@
 <div align="center">
-  <img src="public/logo.webp" alt="Crediblemark Logo" width="120" />
-  
+  <img src="public/logo-mark.webp" alt="Crediblemark Logo" width="64" />
+
   <h1>Crediblemark</h1>
-  <h3>Website Company Profile Agency</h3>
-  
-  [![Next.js](https://img.shields.io/badge/Next.js-16.1.4-black?style=for-the-badge&logo=next.js)](https://nextjs.org/)
-  [![Tailwind](https://img.shields.io/badge/Tailwind-4.0-38B2AC?style=for-the-badge&logo=tailwind-css)](https://tailwindcss.com/)
+  <h3>Website Agency & Konsultan Sistem Digital</h3>
+
+  [![Astro](https://img.shields.io/badge/Astro-7.5-FF5D01?style=for-the-badge&logo=astro&logoColor=white)](https://astro.build/)
+  [![Tailwind](https://img.shields.io/badge/Tailwind-4.2-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
   [![License](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](LICENSE)
 </div>
 
 ---
 
-## 📖 Apa itu Crediblemark?
+## Apa itu Crediblemark?
 
-**Crediblemark** adalah website company profile untuk agency — langsing, cepat, dan tanpa database. Semua konfigurasi brand & kontak tersimpan di environment variable, sedangkan konten portofolio diambil langsung dari GitHub API.
+**Crediblemark** adalah situs statis bilingual (Inggris di `/`, Indonesia di `/id`) yang dibangun dengan **Astro 7** dan di-deploy ke **GitHub Pages** melalui GitHub Actions.
 
-### 🎯 Fitur
-- 🏠 **Landing Page** bilingual (Indonesia & Inggris) dengan i18n.
-- 💼 **Portfolio Otomatis**: Repositori publik dari GitHub (`rasyiqi-code` & `crediblemark-official`).
-- 👀 **Smart Portfolio Preview**: Deteksi blokir iframe dengan fallback proxy rendering (Cloudflare).
-- 📮 **Form Kontak, Lead & Testimoni**: Dikirim via email (Resend) ke admin — tanpa database.
-- 📰 **Newsletter**: Subscriber dinotifikasi lewat email.
-- 📣 **WhatsApp CTA**: Semua interaksi transaksi mengarah ke WhatsApp.
-- 🔍 **SEO**: sitemap.xml, RSS feed, dan llms.txt.
+### Fitur Utama
+- **Bilingual EN / ID**: routing statis Astro dengan `hreflang` dan deteksi bahasa awal untuk pengunjung baru.
+- **Portfolio GitHub 3 Kolom**: menarik daftar repo publik (dan metadata read-only repo privat via `GH_PORTFOLIO_TOKEN`) dari `crediblemark-official`, `rasyiqism`, dan `rasyiqi-code` saat build.
+- **Arsip Klien**: 29 logo klien teroptimasi dengan warna asli dan tampilan lensa interaktif di desktop.
+- **Kalkulator Estimasi & Layanan**: halaman terpisah untuk Website Marketing, E-Commerce, Custom Systems, dan Klinik Digital.
+- **Konversi WhatsApp**: seluruh CTA diarahkan langsung ke WhatsApp tanpa backend atau database.
 
 ---
 
-## 🛠️ Tech Stack
+## Tech Stack
 
 | Komponen | Teknologi |
 | :--- | :--- |
-| **Frontend** | Next.js 16 (App Router), React 19, Tailwind CSS 4 |
-| **i18n** | next-intl (en / id) |
-| **Email** | Resend |
-| **Portfolio** | GitHub API + Cloudflare rendering |
-| **Database** | Tidak ada — statis & env-only |
+| **Framework** | Astro 7.5 (Static Output) |
+| **Styling** | Tailwind CSS 4.2 |
+| **Font** | Inter Variable (`@fontsource-variable/inter`) |
+| **Hosting** | GitHub Pages via GitHub Actions |
+| **Runtime** | Bun |
 
 ---
 
-## 🚀 Panduan Cepat (Quick Start)
+## Panduan Cepat
 
-### 1. Persiapan Environment
-```bash
-cp .env.example .env.local
-# Isi NEXT_PUBLIC_APP_URL, RESEND_API_KEY, dan ADMIN_EMAIL
-```
-
-### 2. Instalasi & Setup
 ```bash
 bun install
-bun dev
+bun run dev
 ```
 
----
-
-## ⚙️ Konfigurasi via Environment
-
-| Variabel | Default | Keterangan |
-| :--- | :--- | :--- |
-| `NEXT_PUBLIC_APP_URL` | `http://localhost:3000` | URL publik situs |
-| `RESEND_API_KEY` | — | Key Resend untuk kirim email |
-| `ADMIN_EMAIL` | `support@crediblemark.com` | Penerima email form/lead/testimoni |
-| `GITHUB_PAT` | — | Opsional, token GitHub untuk rate limit |
-| `CLOUDFLARE_ACCOUNT_ID` / `CLOUDFLARE_API_TOKEN` | — | Opsional, untuk render portfolio |
-
-Nilai brand (nama agency, logo, telepon, kontak) memiliki default di `lib/server/settings.ts` dan dapat dioverride via env seperti `NEXT_PUBLIC_AGENCY_NAME`, `NEXT_PUBLIC_AGENCY_LOGO`, `CONTACT_PHONE`, dst.
-
----
-
-## 🚢 Deployment
+Validasi & build produksi:
 
 ```bash
-bun run build && bun run start
+bun run check
+bun run build
+bun run preview
 ```
 
-Atau via Docker (menggunakan `Dockerfile` dengan `output: standalone`):
-```bash
-docker build -t crediblemark .
-docker run -p 3000:3000 --env-file .env.local crediblemark
-```
+Lihat panduan deployment lengkap di [DEPLOY.md](DEPLOY.md).
 
 ---
 
-## ⚖️ Lisensi
+## Lisensi
 Proyek ini dilisensikan di bawah **Lisensi MIT**.
 
 ---
