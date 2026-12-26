@@ -46,6 +46,7 @@ export interface SiteConfig {
     domain: string;
     blogUrl: string;
     logo: string;
+    logoMark: string;
     logoDisplayMode: "both" | "logo" | "text";
     whatsappPhone: string;
     whatsappDigits: string;
@@ -60,6 +61,7 @@ const BASE_SITE = {
     domain: "https://crediblemark.com",
     blogUrl: "https://blog.crediblemark.com",
     logo: "/logo.webp",
+    logoMark: "/logo-mark.webp",
     logoDisplayMode: "both" as const,
     whatsappPhone: "+6285183131249",
     whatsappDigits: "6285183131249",
@@ -215,7 +217,7 @@ const SEO_BY_LOCALE: Record<Locale, SeoDefaults> = {
         locale: "en_US",
         alternateLocale: ["id_ID"],
         themeColor: "#FFB800",
-        favicon: "/logo.webp",
+        favicon: "/logo-mark.webp",
     },
     id: {
         title: "Crediblemark | Perancang Sistem Digital Bisnis Anda",
@@ -237,7 +239,7 @@ const SEO_BY_LOCALE: Record<Locale, SeoDefaults> = {
         locale: "id_ID",
         alternateLocale: ["en_US"],
         themeColor: "#FFB800",
-        favicon: "/logo.webp",
+        favicon: "/logo-mark.webp",
     },
 };
 

@@ -94,7 +94,12 @@
   }
 
   html {
+    color-scheme: dark;
     scroll-behavior: smooth;
+  }
+
+  section[id] {
+    scroll-margin-top: 5rem;
   }
 
   body {
@@ -110,6 +115,7 @@
   [role="switch"]:not([aria-disabled="true"]),
   [role="tab"]:not([aria-disabled="true"]) {
     cursor: pointer;
+    touch-action: manipulation;
   }
 
   :disabled,
@@ -228,9 +234,35 @@ body {
   animation-delay: 400ms;
 }
 
+/* Native GPU scroll progress rail (JS fallback runs only when unsupported) */
+#scroll-progress-rail {
+  transform: scaleX(0);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    #scroll-progress-rail {
+      animation: cmScrollProgress linear both;
+      animation-timeline: scroll(root block);
+    }
+  }
+}
+
+@keyframes cmScrollProgress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+  #scroll-progress-rail {
+    display: none;
   }
   .reveal {
     opacity: 1 !important;

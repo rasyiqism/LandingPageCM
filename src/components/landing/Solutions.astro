@@ -16,6 +16,7 @@ interface Props {
   title?: string;
   subtitle?: string;
   tabAriaLabel?: string;
+  estimateLabel?: string;
   defaultKey?: string;
   items?: DossierItem[];
 }
@@ -24,6 +25,7 @@ const {
   title = "Layanan yang Kami Kerjakan",
   subtitle = "Empat jalur kerja yang jelas. Pilih tab sesuai kebutuhan bisnis Anda untuk melihat detail dan kisaran biayanya.",
   tabAriaLabel = "Kategori Layanan Crediblemark",
+  estimateLabel = "Initial scope",
   defaultKey = "custom",
   items = [],
 } = Astro.props;
@@ -147,7 +149,7 @@ const activeIndex = Math.max(0, items.findIndex((i) => i.key === defaultKey));
     </div>
 
     <!-- Dossier Active Sheet Panels -->
-    <div class="relative">
+    <div class="relative dossier-stage">
       {items.map((item, idx) => {
         const s = themeStyles[item.theme];
         const isActive = idx === activeIndex;
@@ -159,13 +161,54 @@ const activeIndex = Math.max(0, items.findIndex((i) => i.key === defaultKey));
             hidden={!isActive}
             data-dossier-panel={idx}
             class:list={[
-              "rounded-b-2xl rounded-tr-2xl p-6 sm:p-8 md:p-10 transition-colors",
+              "dossier-panel relative overflow-hidden rounded-b-2xl rounded-tr-2xl p-6 sm:p-8 md:p-10 transition-colors",
               s.panelBg,
               s.panelText,
               item.theme === "charcoal" && "border border-zinc-600",
             ]}
           >
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <!-- Subtle 2D architectural schematic watermark (zero JS, pure vector) -->
+            <svg
+              viewBox="0 0 240 160"
+              fill="none"
+              class:list={[
+                "pointer-events-none absolute -right-4 -top-4 w-56 h-40",
+                item.theme === "charcoal" ? "text-white/[0.06]" : "text-black/[0.07]",
+              ]}
+              aria-hidden="true"
+            >
+              {idx === 0 && (
+                <>
+                  <rect x="20" y="20" width="200" height="120" rx="6" stroke="currentColor" stroke-width="1.5" />
+                  <path d="M20 50h200M70 50v90M20 90h50" stroke="currentColor" stroke-width="1.5" />
+                  <circle cx="38" cy="35" r="4" fill="currentColor" />
+                  <circle cx="54" cy="35" r="4" fill="currentColor" />
+                </>
+              )}
+              {idx === 1 && (
+                <>
+                  <polygon points="120,16 190,52 120,88 50,52" stroke="currentColor" stroke-width="1.5" />
+                  <polygon points="50,52 120,88 120,148 50,112" stroke="currentColor" stroke-width="1.5" />
+                  <polygon points="190,52 120,88 120,148 190,112" stroke="currentColor" stroke-width="1.5" />
+                </>
+              )}
+              {idx === 2 && (
+                <>
+                  <circle cx="60" cy="48" r="14" stroke="currentColor" stroke-width="1.5" />
+                  <circle cx="176" cy="40" r="14" stroke="currentColor" stroke-width="1.5" />
+                  <circle cx="122" cy="118" r="16" stroke="currentColor" stroke-width="1.5" />
+                  <path d="M74 52l88-8M68 60l44 46M168 52l-36 52" stroke="currentColor" stroke-width="1.5" stroke-dasharray="5 5" />
+                </>
+              )}
+              {idx >= 3 && (
+                <>
+                  <circle cx="120" cy="80" r="64" stroke="currentColor" stroke-width="1.5" stroke-dasharray="6 6" />
+                  <path d="M40 80h40l14-28 20 56 16-36 10 8h60" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+                </>
+              )}
+            </svg>
+
+            <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
               <!-- Left Info -->
               <div class="lg:col-span-8 space-y-5">
                 <div class="flex items-baseline gap-3">
@@ -197,7 +240,7 @@ const activeIndex = Math.max(0, items.findIndex((i) => i.key === defaultKey));
               <!-- Right Price & Action -->
               <div class:list={["lg:col-span-4 lg:border-l lg:pl-8 pt-6 lg:pt-0 border-t lg:border-t-0 flex flex-col gap-4 items-start lg:items-end lg:text-right", s.rule]}>
                 <div>
-                  <p class:list={["text-xs font-semibold", s.subText]}>Estimasi awal</p>
+                  <p class:list={["text-xs font-semibold", s.subText]}>{estimateLabel}</p>
                   <p class="text-2xl font-black tracking-tight mt-0.5">{item.priceLabel}</p>
                 </div>
 
@@ -242,7 +285,13 @@ const activeIndex = Math.max(0, items.findIndex((i) => i.key === defaultKey));
         if (selected && focus) tab.focus();
       });
       panels.forEach((panel, i) => {
-        panel.hidden = i !== idx;
+        const show = i === idx;
+        panel.hidden = !show;
+        if (show) {
+          panel.classList.remove('is-entering');
+          void panel.offsetWidth;
+          panel.classList.add('is-entering');
+        }
       });
     };
 
@@ -266,3 +315,27 @@ const activeIndex = Math.max(0, items.findIndex((i) => i.key === defaultKey));
     });
   });
 </script>
+
+<style>
+  .dossier-stage {
+    perspective: 1200px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .dossier-panel.is-entering {
+      transform-origin: top center;
+      animation: dossierSheetIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+  }
+
+  @keyframes dossierSheetIn {
+    from {
+      opacity: 0;
+      transform: rotateX(-5deg) translateY(8px) scale(0.992);
+    }
+    to {
+      opacity: 1;
+      transform: rotateX(0deg) translateY(0) scale(1);
+    }
+  }
+</style>

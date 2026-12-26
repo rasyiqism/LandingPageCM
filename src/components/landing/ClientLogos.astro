@@ -198,14 +198,16 @@ const rowTwo = clients.slice(half);
     -webkit-mask-image: linear-gradient(to right, transparent, black 6%, black 94%, transparent);
   }
 
-  .logo-marquee-left {
-    animation: cm-marquee-left 40s linear infinite;
-    will-change: transform;
-  }
+  @media (prefers-reduced-motion: no-preference) {
+    .logo-marquee-left {
+      animation: cm-marquee-left 40s linear infinite;
+      will-change: transform;
+    }
 
-  .logo-marquee-right {
-    animation: cm-marquee-right 44s linear infinite;
-    will-change: transform;
+    .logo-marquee-right {
+      animation: cm-marquee-right 44s linear infinite;
+      will-change: transform;
+    }
   }
 
   .logo-marquee-wrap:hover .logo-marquee-track {
@@ -233,19 +235,17 @@ const rowTwo = clients.slice(half);
     width: 156px;
     height: 156px;
     opacity: 0;
-    border: 1.5px solid rgba(239, 191, 4, 0.58);
+    border: 1.5px solid rgba(239, 191, 4, 0.65);
     background: linear-gradient(
       135deg,
-      rgba(255, 255, 255, 0.2) 0%,
-      transparent 42%,
-      transparent 74%,
-      rgba(239, 191, 4, 0.12) 100%
+      rgba(255, 255, 255, 0.24) 0%,
+      transparent 40%,
+      transparent 72%,
+      rgba(239, 191, 4, 0.14) 100%
     );
     box-shadow:
       0 0 0 1px rgba(0, 0, 0, 0.35),
-      inset 0 0 22px rgba(255, 255, 255, 0.14);
-    backdrop-filter: brightness(1.06) contrast(1.05) saturate(1.1);
-    -webkit-backdrop-filter: brightness(1.06) contrast(1.05) saturate(1.1);
+      inset 0 0 22px rgba(255, 255, 255, 0.16);
     will-change: transform, opacity;
   }
 

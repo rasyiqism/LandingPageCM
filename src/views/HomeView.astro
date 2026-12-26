@@ -146,6 +146,7 @@ const faqWaMsg = isId
   title={seo.title}
   description={seo.description}
   preloadImage="/expert.webp"
+  floatingWaDesktopOnly={true}
   lang={lang}
 >
   <Hero
@@ -178,6 +179,7 @@ const faqWaMsg = isId
     title={content.solutionsHeading.title}
     subtitle={content.solutionsHeading.subtitle}
     tabAriaLabel={content.solutionsHeading.tabAriaLabel}
+    estimateLabel={isId ? "Estimasi awal" : "Initial scope"}
     defaultKey="custom"
     items={services}
   />
@@ -235,7 +237,7 @@ const faqWaMsg = isId
   <!-- Sticky Mobile Conversion Bar -->
   <div
     id="mobile-sticky-cta"
-    class="md:hidden fixed bottom-0 inset-x-0 z-40 translate-y-full opacity-0 pointer-events-none transition-all duration-300 bg-[#050505] border-t border-zinc-700 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
+    class="md:hidden fixed bottom-0 inset-x-0 z-40 translate-y-full opacity-0 pointer-events-none transition-[opacity,transform] duration-300 bg-[#050505] border-t border-zinc-700 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
   >
     <div class="flex items-center justify-between gap-3">
       <div class="min-w-0">

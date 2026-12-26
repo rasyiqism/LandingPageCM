@@ -114,13 +114,23 @@ const faqSchema = {
         ))}
       </div>
 
-      <!-- Sticky CTA Card -->
-      <div class="md:col-span-4 md:sticky md:top-24 self-start w-full p-6 md:p-8 rounded-2xl bg-black text-white flex flex-col gap-5 border-2 border-black">
-        <h3 class="text-xl font-black tracking-tight leading-tight uppercase whitespace-pre-line">
+      <!-- Sticky CTA Card with subtle 3D tilt -->
+      <div
+        data-tilt-card
+        data-tilt-max="4"
+        class="md:col-span-4 md:sticky md:top-24 self-start relative overflow-hidden w-full p-6 md:p-8 rounded-2xl bg-black text-white flex flex-col gap-5 border-2 border-black transition-transform duration-200 ease-out will-change-transform"
+        style="--tilt-glare: rgba(239, 191, 4, 0.16);"
+      >
+        <div
+          data-tilt-glare
+          aria-hidden="true"
+          class="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-200"
+        ></div>
+        <h3 class="relative z-10 text-xl font-black tracking-tight leading-tight uppercase whitespace-pre-line">
           {ctaTitle}
         </h3>
 
-        <p class="text-zinc-300 leading-relaxed text-sm">
+        <p class="relative z-10 text-zinc-300 leading-relaxed text-sm">
           {ctaDesc}
         </p>
 
@@ -128,12 +138,12 @@ const faqSchema = {
           href={waUrl}
           target="_blank"
           rel="noopener noreferrer"
-          class="w-full min-h-[48px] px-5 rounded-lg bg-brand-yellow hover:bg-white text-black transition-colors font-black text-sm flex items-center justify-center whitespace-nowrap"
+          class="relative z-10 w-full min-h-[48px] px-5 rounded-lg bg-brand-yellow hover:bg-white text-black transition-colors font-black text-sm flex items-center justify-center whitespace-nowrap"
         >
           {ctaButton}
         </a>
 
-        <p class="text-xs text-zinc-400">
+        <p class="relative z-10 text-xs text-zinc-400">
           {ctaNote}
         </p>
       </div>
@@ -147,5 +157,22 @@ const faqSchema = {
 <style>
   .faq-item summary::-webkit-details-marker {
     display: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .faq-item[open] > div {
+      animation: faqFadeIn 0.25s ease-out both;
+    }
+  }
+
+  @keyframes faqFadeIn {
+    from {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
   }
 </style>

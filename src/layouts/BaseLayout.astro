@@ -3,7 +3,7 @@ import '@fontsource-variable/inter';
 import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import { getSiteConfig, getSeoDefaults } from '../data/site';
+import { getSiteConfig, getSeoDefaults, getWhatsAppUrl } from '../data/site';
 import {
   type Locale,
   OG_LOCALES,
@@ -22,6 +22,8 @@ interface Props {
   noindex?: boolean;
   showHeader?: boolean;
   showFooter?: boolean;
+  showFloatingWa?: boolean;
+  floatingWaDesktopOnly?: boolean;
   preloadImage?: string;
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
 }
@@ -31,6 +33,8 @@ const {
   noindex = false,
   showHeader = true,
   showFooter = true,
+  showFloatingWa = true,
+  floatingWaDesktopOnly = false,
   preloadImage,
   jsonLd,
 } = Astro.props;
@@ -99,6 +103,8 @@ const orgSchema = {
 const extraSchemas = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
 const skipLabel = lang === 'id' ? 'Lewati ke konten utama' : 'Skip to main content';
 const shouldAutoDetect = lang === 'en' && !noindex;
+const floatingWaUrl = getWhatsAppUrl(undefined, lang);
+const floatingWaLabel = lang === 'id' ? 'Chat WhatsApp' : 'Chat on WhatsApp';
 ---
 
 <!doctype html>
@@ -202,6 +208,13 @@ const shouldAutoDetect = lang === 'en' && !noindex;
     <slot name="head" />
   </head>
   <body class="bg-black text-white antialiased min-h-screen flex flex-col overflow-x-clip selection:bg-brand-yellow selection:text-black">
+    <!-- GPU Scroll Progress Rail (0 CLS, transform-only) -->
+    <div
+      id="scroll-progress-rail"
+      aria-hidden="true"
+      class="no-print pointer-events-none fixed top-0 left-0 right-0 h-[2px] z-[60] origin-left bg-brand-yellow will-change-transform"
+    ></div>
+
     <a
       href="#main"
       class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:px-4 focus:py-3 focus:rounded-lg focus:bg-brand-yellow focus:text-black focus:font-bold"
@@ -216,6 +229,34 @@ const shouldAutoDetect = lang === 'en' && !noindex;
     </main>
 
     {showFooter && <Footer lang={lang} />}
+
+    {showFloatingWa && (
+      <a
+        href={floatingWaUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={floatingWaLabel}
+        class:list={[
+          'no-print group fixed right-4 bottom-[max(1.25rem,env(safe-area-inset-bottom))] md:right-6 md:bottom-6 z-50 items-center justify-center w-14 h-14 rounded-full bg-brand-yellow hover:bg-white text-black border-2 border-black shadow-[0_8px_24px_rgba(0,0,0,0.45)] transition-[background-color,transform] duration-200 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-white focus-visible:outline-offset-2',
+          floatingWaDesktopOnly ? 'hidden md:inline-flex' : 'inline-flex',
+        ]}
+      >
+        <svg
+          class="w-6 h-6 shrink-0"
+          viewBox="0 0 24 24"
+          fill="currentColor"
+          aria-hidden="true"
+        >
+          <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2Zm5.79 14.07c-.24.67-1.4 1.29-1.93 1.37-.49.07-1.12.1-1.81-.11-.42-.13-.95-.31-1.64-.61-2.88-1.24-4.76-4.15-4.9-4.34-.14-.19-1.17-1.56-1.17-2.97 0-1.42.74-2.11 1-2.4.26-.29.58-.36.77-.36h.55c.18 0 .42-.07.65.5.24.58.82 2 .89 2.15.07.14.12.31.02.5-.1.19-.14.31-.29.48-.14.17-.3.38-.43.5-.14.14-.29.3-.13.59.17.29.74 1.22 1.59 1.98 1.09.97 2.01 1.27 2.3 1.42.29.14.46.12.62-.07.17-.19.72-.84.91-1.13.19-.29.38-.24.65-.14.26.1 1.68.79 1.97.94.29.14.48.22.55.34.07.12.07.69-.17 1.36Z" />
+        </svg>
+        <span
+          aria-hidden="true"
+          class="pointer-events-none hidden md:block absolute right-full mr-3 px-3 py-1.5 rounded-lg bg-zinc-950 border border-zinc-700 text-white text-xs font-bold whitespace-nowrap opacity-0 translate-x-1 transition-[opacity,transform] duration-150 group-hover:opacity-100 group-hover:translate-x-0"
+        >
+          {floatingWaLabel}
+        </span>
+      </a>
+    )}
 
     <script>
       const revealEls = document.querySelectorAll('.reveal');
@@ -235,6 +276,70 @@ const shouldAutoDetect = lang === 'en' && !noindex;
       } else {
         revealEls.forEach((el) => el.classList.add('is-visible'));
       }
+
+      // GPU-only scroll progress bar fallback when CSS animation-timeline is unavailable
+      const rail = document.getElementById('scroll-progress-rail');
+      const supportsScrollTimeline =
+        typeof CSS !== 'undefined' &&
+        typeof CSS.supports === 'function' &&
+        CSS.supports('animation-timeline', 'scroll()');
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (rail && !supportsScrollTimeline && !reducedMotion) {
+        let railRaf = 0;
+        const updateRail = () => {
+          railRaf = 0;
+          const doc = document.documentElement;
+          const max = Math.max(1, doc.scrollHeight - doc.clientHeight);
+          const progress = Math.min(1, Math.max(0, window.scrollY / max));
+          rail.style.transform = `scaleX(${progress.toFixed(4)})`;
+        };
+        const queueRail = () => {
+          if (!railRaf) railRaf = requestAnimationFrame(updateRail);
+        };
+        window.addEventListener('scroll', queueRail, { passive: true });
+        window.addEventListener('resize', queueRail, { passive: true });
+        updateRail();
+      }
+
+      // Shared lightweight 3D perspective tilt + specular glare (desktop mouse only)
+      document.querySelectorAll<HTMLElement>('[data-tilt-card]').forEach((card) => {
+        const glare = card.querySelector<HTMLElement>('[data-tilt-glare]');
+        const maxDeg = Number(card.dataset.tiltMax || '4');
+        let raf = 0;
+        let tx = 0;
+        let ty = 0;
+        let gx = 50;
+        let gy = 50;
+
+        const render = () => {
+          raf = 0;
+          card.style.transform = `perspective(900px) rotateX(${tx.toFixed(2)}deg) rotateY(${ty.toFixed(2)}deg) translateZ(0)`;
+          if (glare) {
+            glare.style.background = `radial-gradient(280px circle at ${gx.toFixed(1)}% ${gy.toFixed(1)}%, var(--tilt-glare, rgba(255,255,255,0.22)), transparent 65%)`;
+          }
+        };
+
+        card.addEventListener('pointermove', (e) => {
+          if (e.pointerType !== 'mouse') return;
+          const rect = card.getBoundingClientRect();
+          if (!rect.width || !rect.height) return;
+          const px = (e.clientX - rect.left) / rect.width;
+          const py = (e.clientY - rect.top) / rect.height;
+          ty = (px - 0.5) * 2 * maxDeg;
+          tx = (0.5 - py) * 2 * maxDeg;
+          gx = px * 100;
+          gy = py * 100;
+          if (glare) glare.style.opacity = '1';
+          if (!raf) raf = requestAnimationFrame(render);
+        });
+
+        card.addEventListener('pointerleave', () => {
+          tx = 0;
+          ty = 0;
+          if (glare) glare.style.opacity = '0';
+          card.style.transform = '';
+        });
+      });
     </script>
   </body>
 </html>

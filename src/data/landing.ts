@@ -148,7 +148,7 @@ export interface LandingData {
 const LANDING_ID: LandingData = {
     hero: {
         statusBadge: "WEBSITE BISNIS · CUSTOM SYSTEMS · KLINIK DIGITAL",
-        title: "Bisnis Anda Unik.\nSistemnya Jangan Generik.",
+        title: "Alur Anda,\nAturan Anda.",
         description:
             "Bangun toko online dan website yang Anda miliki penuh, ganti software langganan yang kaku dengan sistem custom, atau rapikan tools hasil vibecoder yang mulai bikin repot.",
         ctaPrimary: "Konsultasi Gratis 30 Menit",
@@ -374,7 +374,7 @@ const LANDING_ID: LandingData = {
 const LANDING_EN: LandingData = {
     hero: {
         statusBadge: "MARKETING WEBSITES · CUSTOM SYSTEMS · DIGITAL CLINIC",
-        title: "Your Business Is Unique.\nYour Systems Shouldn't Be Generic.",
+        title: "Own Your Stack.\nRun It Your Way.",
         description:
             "Own your online store and marketing website outright, replace rigid subscription software with custom systems, or turn fragile vibecoder tools into reliable software.",
         ctaPrimary: "Book a Free 30-Min Call",
